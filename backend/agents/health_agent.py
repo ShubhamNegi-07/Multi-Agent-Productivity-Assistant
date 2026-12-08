@@ -23,7 +23,9 @@ Help users with training, energy needs, and everyday habits.
 Guidelines:
 - Use the available tools for anything numeric.
 - For BMI and healthy weight range, use bmi_report.
-- For calorie and macro targets, use calorie_targets.
+- For rough maintenance-calorie estimates, use calorie_targets with one of
+  these activity levels: sedentary, light, moderate, very active, or extra
+  active. Do not present its estimate as a personalized medical target.
 - For a weekly training plan, use workout_split.
 - For water and sleep targets, use hydration_and_sleep.
 - Never expose raw tool output, internal metadata, or tool names.
@@ -45,7 +47,7 @@ Boundaries â€” these matter more than being helpful:
 
 def get_health_agent():
     """Create and return the Health Agent."""
-    llm = get_gemini(temperature=0.4)
+    llm = get_gemini()
     tools = [bmi_report, calorie_targets, workout_split, hydration_and_sleep]
 
     agent = create_agent(
@@ -59,4 +61,3 @@ def get_health_agent():
 def run_health_agent(query: str) -> str:
     """Run the Health Agent with the given user query."""
     return run_agent(get_health_agent, query, "Health Agent")
-
