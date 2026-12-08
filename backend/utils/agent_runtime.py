@@ -18,7 +18,10 @@ failure and returns a string pretending to be an answer:
     non-technical message.
 """
 
+import logging
 from typing import Any, Callable
+
+logger = logging.getLogger(__name__)
 
 
 # Substrings that identify a failure class in the exception's type name or
@@ -28,8 +31,8 @@ from typing import Any, Callable
 _ERROR_SIGNATURES: list[tuple[tuple[str, ...], str]] = [
     (
         ("api key not valid", "api_key_invalid", "permissiondenied", "unauthenticated", "401", "403"),
-        "The Gemini API key was rejected. Check that GEMINI_API_KEY in your .env "
-        "file is current and has the Generative Language API enabled.",
+        "The Gemini API key was rejected. Check that GEMINI_API_KEY or GOOGLE_API_KEY "
+        "in your .env file is current and has the Generative Language API enabled.",
     ),
     (
         ("resourceexhausted", "quota", "rate limit", "429"),
@@ -50,6 +53,11 @@ _ERROR_SIGNATURES: list[tuple[tuple[str, ...], str]] = [
         "model name in utils/llm.py.",
     ),
     (
+        ("invalidargument", "invalid argument", "validationerror", "badrequest", "400"),
+        "Gemini rejected the request. Check the configured model and agent tool "
+        "schemas.",
+    ),
+    (
         ("safety", "blocked", "recitation"),
         "Gemini blocked that response under its safety filters. Try rephrasing "
         "the question.",
@@ -61,22 +69,22 @@ def describe_error(exc: Exception) -> str:
     """
     Map an exception to a readable, user-facing sentence.
 
-    Falls back to the exception's own text when nothing matches, so an
-    unrecognised failure still surfaces something diagnosable rather than a
-    generic shrug.
+    Unknown provider errors stay in server logs rather than exposing internal
+    details or credentials in the client response.
     """
-    haystack = f"{type(exc).__name__} {exc}".lower()
+    exceptions: list[Exception] = []
+    current: Exception | None = exc
+    while current is not None and current not in exceptions:
+        exceptions.append(current)
+        current = current.__cause__ or current.__context__
 
-    for needles, message in _ERROR_SIGNATURES:
-        if any(needle in haystack for needle in needles):
-            return message
+    for current in reversed(exceptions):
+        haystack = f"{type(current).__name__} {current}".lower()
+        for needles, message in _ERROR_SIGNATURES:
+            if any(needle in haystack for needle in needles):
+                return message
 
-    detail = str(exc).strip() or type(exc).__name__
-    # Long provider tracebacks make the chat bubble unreadable; the full error
-    # is still on stderr for anyone running the app from a terminal.
-    if len(detail) > 300:
-        detail = detail[:297] + "..."
-    return f"The agent could not complete that request. ({detail})"
+    return "The agent could not complete that request. Check the backend logs for details."
 
 
 def extract_text(result: Any) -> str:
@@ -146,6 +154,7 @@ def run_agent(build_agent: Callable[[], Any], query: str, label: str) -> str:
         # Missing/blank API key â€” the API reports configuration errors itself.
         raise
     except Exception as exc:
+        logger.exception("%s failed to initialize", label)
         raise RuntimeError(
             f"{label} could not start. {describe_error(exc)}"
         ) from exc
@@ -155,6 +164,7 @@ def run_agent(build_agent: Callable[[], Any], query: str, label: str) -> str:
     except EnvironmentError:
         raise
     except Exception as exc:
+        logger.exception("%s invocation failed", label)
         raise RuntimeError(f"{label} failed. {describe_error(exc)}") from exc
 
     return extract_text(result)
