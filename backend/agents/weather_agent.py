@@ -24,7 +24,7 @@ Guidelines:
 
 def get_weather_agent():
     """Create and return Weather Agent."""
-    llm = get_gemini(temperature=0.2)
+    llm = get_gemini()
     tools = [get_current_weather, get_weather_forecast]
 
     agent = create_agent(
