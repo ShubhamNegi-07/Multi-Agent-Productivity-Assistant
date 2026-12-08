@@ -5,20 +5,17 @@ Real-time weather tool using the OpenWeatherMap API.
 Decorated with @tool so LangChain agents can invoke it automatically.
 """
 
-import os
-from pathlib import Path
-
 import requests
-from dotenv import load_dotenv
 from langchain.tools import tool
 
-load_dotenv(Path(__file__).resolve().parents[2] / ".env")
+from backend.config import get_openweather_api_key
+
 BASE_URL = "https://api.openweathermap.org/data/2.5"
 WEATHER_TIMEOUT_SECONDS = 10
 
 
 def _weather_api_key() -> str | None:
-    return os.getenv("OPENWEATHER_API_KEY")
+    return get_openweather_api_key()
 
 
 def _weather_network_error() -> str:
