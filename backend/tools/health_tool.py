@@ -12,11 +12,31 @@ def bmi_report(weight_kg: float, height_cm: float) -> str:
 
 @tool
 def calorie_targets(weight_kg: float, height_cm: float, age: int, activity_level: str) -> str:
-    """Estimate baseline calorie needs."""
+    """Estimate maintenance calories from a rough BMR and activity level."""
     if min(weight_kg, height_cm, age) <= 0:
         return "Weight, height, and age must be positive."
+
+    activity_factors = {
+        "sedentary": 1.2,
+        "light": 1.375,
+        "moderate": 1.55,
+        "very active": 1.725,
+        "extra active": 1.9,
+    }
+    activity = activity_level.strip().lower()
+    activity_factor = activity_factors.get(activity)
+    if activity_factor is None:
+        return (
+            "Activity level must be sedentary, light, moderate, very active, "
+            "or extra active."
+        )
+
     bmr = 10 * weight_kg + 6.25 * height_cm - 5 * age + 5
-    return f"Estimated maintenance calories: {bmr:.0f} kcal before activity adjustment."
+    maintenance = bmr * activity_factor
+    return (
+        f"Estimated maintenance calories: {maintenance:.0f} kcal/day "
+        f"(rough estimate for {activity} activity; actual needs vary)."
+    )
 
 
 @tool
