@@ -11,6 +11,8 @@ from backend.tools.travel_tool import (
     travel_checklist,
     best_time_to_visit,
 )
+from backend.tools.currency_tool import convert_currency
+from backend.tools.weather_tool import get_current_weather, get_weather_forecast
 from backend.utils.agent_runtime import run_agent
 from backend.utils.llm import get_gemini
 
@@ -26,6 +28,10 @@ Guidelines:
 - When asked about transport, call the transport tool.
 - When asked for a checklist, call the checklist tool.
 - When asked about the best time to visit, call the seasonal advice tool.
+- When a user needs a currency conversion, use convert_currency and label its
+  dated reference rate as an estimate, not a live transaction quote.
+- For destination-specific current conditions or forecasts, use the shared
+  weather tools rather than relying on general knowledge.
 - Never expose raw tool output, internal metadata, signatures, or extras.
 - Always give a clean final answer in normal readable text.
 - If needed, combine tool results into a well-structured response.
@@ -35,12 +41,15 @@ Guidelines:
 
 def get_travel_agent():
     """Create and return the Travel Agent."""
-    llm = get_gemini(temperature=0.4)
+    llm = get_gemini()
     tools = [
         estimate_trip_budget,
         suggest_transport,
         travel_checklist,
         best_time_to_visit,
+        convert_currency,
+        get_current_weather,
+        get_weather_forecast,
     ]
 
     agent = create_agent(
