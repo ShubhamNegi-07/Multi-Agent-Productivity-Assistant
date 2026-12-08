@@ -14,7 +14,7 @@
 # Core LangChain framework
 langchain>=1.2,<2
 langchain-core>=1.2,<2
-langchain-google-genai>=4.2,<5
+langchain-google-genai>=4.5.4,<5
 
 # Agent runtime. Not optional: create_agent builds a LangGraph graph under
 # the hood, so this must be present even though nothing imports it directly.
