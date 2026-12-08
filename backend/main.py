@@ -12,6 +12,11 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
+from backend.config import load_environment
+from backend.utils.agent_runtime import describe_error
+
+load_environment()
+
 MEMORY_TURNS = 6
 MEMORY_CHARS = 700
 MAX_RESPONSE_CHARS = 4_000
@@ -152,22 +157,22 @@ def chat(request: ChatRequest) -> ChatResponse:
         runner = load_agent(request.agent_id)
         response = runner(build_prompt(request))
     except EnvironmentError as exc:
-        logger.warning("Agent configuration unavailable: %s", exc)
+        logger.exception("Agent configuration unavailable")
         raise HTTPException(
             status_code=503,
-            detail="The assistant is temporarily unavailable. Please try again later.",
+            detail=str(exc),
         ) from exc
     except RuntimeError as exc:
-        logger.warning("Agent provider request failed: %s", exc)
+        logger.exception("Agent execution failed")
         raise HTTPException(
             status_code=503,
-            detail="The assistant could not complete that request. Please try again.",
+            detail=describe_error(exc),
         ) from exc
     except Exception as exc:
         logger.exception("Unexpected agent request failure")
         raise HTTPException(
             status_code=500,
-            detail="An unexpected assistant error occurred. Please try again.",
+            detail="An unexpected assistant error occurred. Check the backend logs for details.",
         ) from exc
     response = response[:MAX_RESPONSE_CHARS]
     return ChatResponse(
