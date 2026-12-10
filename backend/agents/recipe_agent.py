@@ -20,7 +20,7 @@ ingredients or serving information rather than inventing quantities.
 
 def get_recipe_agent():
     return create_agent(
-        model=get_gemini(temperature=0.5),
+        model=get_gemini(),
         tools=[
             scale_recipe,
             convert_kitchen_measure,
