@@ -58,13 +58,13 @@ validation, planning, and external data access.
 | Desk | Domain | Core tools |
 | --- | --- | --- |
 | Weather Desk | Live conditions and forecasts | `get_current_weather`, `get_weather_forecast` |
-| Travel Desk | Trip planning | `estimate_trip_budget`, `suggest_transport`, `travel_checklist`, `best_time_to_visit` |
-| Finance Desk | Financial calculations | `calculate_emi`, `simple_interest`, `compound_interest`, `monthly_budget_split` |
+| Travel Desk | Trip planning | `estimate_trip_budget`, `suggest_transport`, `travel_checklist`, `best_time_to_visit`, `convert_currency`, shared weather tools |
+| Finance Desk | Financial calculations | `calculate_emi`, `simple_interest`, `compound_interest`, `monthly_budget_split`, `convert_currency` |
 | Planning Desk | Work and planning | `create_todo_list`, `generate_meeting_agenda`, `draft_email`, `study_plan` |
-| Career Desk | Career development | `skill_gap_analysis`, `draft_outreach`, `resume_checklist` |
+| Career Desk | Career development | `skill_gap_analysis`, `draft_outreach`, `resume_checklist`, `search_reference_material` |
 | Health Desk | General wellness | `bmi_report`, `calorie_targets`, `workout_split`, `hydration_and_sleep` |
 | Kitchen Desk | Cooking assistance | `scale_recipe`, `convert_kitchen_measure`, `cooking_times`, `shopping_list` |
-| Study Desk | Revision and exams | `grade_needed`, `pomodoro_plan`, `flashcards_from_notes`, `exam_revision_plan` |
+| Study Desk | Revision and exams | `grade_needed`, `pomodoro_plan`, `flashcards_from_notes`, `exam_revision_plan`, `search_reference_material` |
 
 > Health and finance responses are general informational guidance, not medical
 > diagnosis or regulated financial advice.
@@ -144,9 +144,28 @@ Example request:
 | API | FastAPI, Uvicorn, Pydantic | HTTP boundary and validation |
 | Agents | LangChain 1.x, LangGraph 1.x | Tool calling and orchestration |
 | Model | Gemini via `langchain-google-genai` | Reasoning and response generation |
-| Data tools | Requests, OpenWeatherMap | External weather access |
+| Data tools | Requests, OpenWeatherMap, Frankfurter, Wikimedia | Weather, exchange rates, and linked reference search |
 | UI | React 18, TypeScript, Vite | Client application |
 | Design | Tailwind CSS 3, Radix, Lucide | Styling and interaction primitives |
+
+## 🌐 External data providers
+
+- **Frankfurter** provides dated reference currency rates to the Finance and
+  Travel desks. It requires no API key, permits commercial use, and is cached
+  in-process for 30 minutes. Rates are reference values, not live transaction
+  quotes; the public service has no uptime SLA.
+- **Wikimedia REST API** provides background article search to Career and
+  Study. It requires no API key; responses include source links for attribution.
+  Requests identify this project, use a five-second timeout, and cap parallel
+  searches at three. Search results are not authoritative current hiring,
+  salary, or time-sensitive data; source links are included when results are
+  reused.
+- **OpenWeatherMap** remains the Weather desk's live-data provider and needs
+  `OPENWEATHER_API_KEY`. Open-Meteo's free service is limited to non-commercial
+  use, so it is not substituted into this SaaS-oriented project.
+- Open Food Facts was not added: its API asks integrators to register usage and
+  identify the application with a contact-email User-Agent, and its product
+  database has attribution/share-alike requirements.
 
 ## 📂 Project structure
 
@@ -155,6 +174,7 @@ Multi-Agent-Productivity-Assistant/
 ├── backend/
 │   ├── agents/              # Eight specialist agent definitions
 │   ├── tools/               # Domain-specific deterministic tools
+│   ├── services/            # Shared external provider integrations
 │   ├── utils/
 │   │   ├── agent_runtime.py # Shared invocation and error translation
 │   │   └── llm.py           # Gemini initialization
@@ -178,14 +198,6 @@ Multi-Agent-Productivity-Assistant/
 ├── .gitignore
 └── README.md
 ```
-
-## ✦ Design engineering skills
-
-This repository includes Emil Kowalski's project-local design skills under
-`.github/skills/emilkowalski-skills/`. Use `/emil-design-eng` for interface
-craft and interaction decisions, `/animate` when implementing purposeful
-motion, and `/review-animations` when auditing existing motion. The bundle
-includes the original skill references and metadata for progressive loading.
 
 ## 🛠 Setup
 
@@ -217,9 +229,9 @@ OPENWEATHER_API_KEY="your_openweathermap_key"
 ```
 
 `GEMINI_API_KEY` powers reasoning for every specialist. `OPENWEATHER_API_KEY`
-is used by the Weather Agent for current conditions and forecasts; the other
-agents do not require it. Never commit `.env`; it is excluded by the root
-`.gitignore`.
+is used by the Weather and Travel agents for current conditions and forecasts;
+other agents do not require it. Never commit `.env`; it is excluded by the
+root `.gitignore`.
 
 ### 3. Install and run the backend
 
