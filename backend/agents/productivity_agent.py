@@ -34,7 +34,7 @@ Guidelines:
 
 def get_productivity_agent():
     """Create and return the Productivity Agent."""
-    llm = get_gemini(temperature=0.5)
+    llm = get_gemini()
     tools = [create_todo_list, generate_meeting_agenda, draft_email, study_plan]
 
     agent = create_agent(
