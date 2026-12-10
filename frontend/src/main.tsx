@@ -1,4 +1,4 @@
-import { StrictMode, useState, useCallback } from "react";
+import { StrictMode, useCallback, useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 
 import LandingPage from "@/pages/LandingPage";
@@ -7,16 +7,57 @@ import "./styles.css";
 
 type View = "landing" | "app";
 
+interface RouteLocation {
+  pathname: string;
+  hash: string;
+}
+
+function readLocation(): RouteLocation {
+  return {
+    pathname: window.location.pathname,
+    hash: window.location.hash,
+  };
+}
+
 function App() {
-  const [view, setView] = useState<View>("landing");
+  const [location, setLocation] = useState<RouteLocation>(readLocation);
+  const view: View = location.pathname === "/assistant" ? "app" : "landing";
+
+  useEffect(() => {
+    const syncLocation = () => setLocation(readLocation());
+    window.addEventListener("popstate", syncLocation);
+    window.addEventListener("hashchange", syncLocation);
+
+    return () => {
+      window.removeEventListener("popstate", syncLocation);
+      window.removeEventListener("hashchange", syncLocation);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!location.hash || view !== "landing") return;
+
+    const frame = window.requestAnimationFrame(() => {
+      document
+        .getElementById(decodeURIComponent(location.hash.slice(1)))
+        ?.scrollIntoView({ behavior: "smooth" });
+    });
+
+    return () => window.cancelAnimationFrame(frame);
+  }, [location.hash, location.pathname, view]);
+
+  const navigate = useCallback((pathname: string) => {
+    window.history.pushState(null, "", pathname);
+    setLocation(readLocation());
+  }, []);
 
   const handleLaunchApp = useCallback(() => {
-    setView("app");
-  }, []);
+    navigate("/assistant");
+  }, [navigate]);
 
   const handleBackToLanding = useCallback(() => {
-    setView("landing");
-  }, []);
+    navigate("/");
+  }, [navigate]);
 
   if (view === "landing") {
     return <LandingPage onLaunchApp={handleLaunchApp} />;
