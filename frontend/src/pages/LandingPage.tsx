@@ -20,7 +20,7 @@ export function LandingPage({ onLaunchApp }: LandingPageProps) {
       <Architecture />
       <PricingTable />
       <CtaBanner onLaunchApp={onLaunchApp} />
-      <Footer />
+      <Footer onLaunchApp={onLaunchApp} />
     </div>
   );
 }
