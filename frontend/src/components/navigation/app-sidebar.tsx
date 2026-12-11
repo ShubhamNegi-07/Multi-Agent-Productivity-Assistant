@@ -11,15 +11,18 @@ import {
 } from "lucide-react";
 
 import { ApiError, getAgents, type Agent } from "@/lib/api";
-import { AgentIcon } from "@/components/assistant/agent-icon";
+import { AgentIcon, getDeskTheme } from "@/components/assistant/agent-icon";
 import { OmniLogo } from "@/components/brand/OmniLogo";
 import { Tooltip, TooltipProvider } from "@/components/ui/tooltip";
 
 interface AppSidebarProps {
   activeAgentId: string;
+  isCollapsed: boolean;
   onAgentChange: (agent: Agent) => void;
+  onToggleCollapsed: () => void;
   onNewChat: () => void;
-  isProcessing?: boolean;
+  isActiveDeskLoading: boolean;
+  loadingByDesk: Record<string, boolean>;
   onAgentsLoaded?: (agents: Agent[]) => void;
   onAgentsError?: (message: string) => void;
   onBackToLanding?: () => void;
@@ -27,9 +30,12 @@ interface AppSidebarProps {
 
 export function AppSidebar({
   activeAgentId,
+  isCollapsed,
   onAgentChange,
+  onToggleCollapsed,
   onNewChat,
-  isProcessing = false,
+  isActiveDeskLoading,
+  loadingByDesk,
   onAgentsLoaded,
   onAgentsError,
   onBackToLanding,
@@ -38,7 +44,6 @@ export function AppSidebar({
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [query, setQuery] = useState("");
-  const [isCollapsed, setIsCollapsed] = useState(false);
   const [retryKey, setRetryKey] = useState(0);
 
   useEffect(() => {
@@ -80,100 +85,104 @@ export function AppSidebar({
       ),
     [agents, query],
   );
+  const activeTheme = getDeskTheme(activeAgentId);
 
   return (
     <aside
       className={[
-        "flex h-dvh shrink-0 flex-col border-r border-[#312E2E] bg-[#151313] text-[#F4F4F4]",
+        "flex h-screen min-h-0 shrink-0 flex-col border-r border-[#312E2E] bg-[#151313] text-[#F4F4F4] transition-[width] duration-200 ease-in-out",
         isCollapsed ? "w-16 items-center px-0" : "w-[264px] px-3",
       ].join(" ")}
     >
-      {/* Brand Header */}
-      <div
-        className={[
-          "flex w-full items-center px-2 py-3 pt-4",
-          isCollapsed ? "justify-center" : "justify-between",
-        ].join(" ")}
-      >
-        <div className={isCollapsed ? "flex items-center justify-center" : "flex min-w-0 shrink-0 items-center gap-2.5"}>
-          <OmniLogo compact />
+      <div className="flex min-h-0 w-full flex-1 flex-col overflow-hidden">
+        <div
+          className={[
+            "flex w-full items-center px-2 py-3 pt-3",
+            isCollapsed ? "justify-center" : "justify-between",
+          ].join(" ")}
+        >
+          <div className={isCollapsed ? "flex items-center justify-center" : "flex min-w-0 shrink-0 items-center gap-2.5"}>
+            <OmniLogo compact />
+            {!isCollapsed && (
+              <div>
+                <p className="font-hafferVf text-sm font-bold tracking-tight text-[#F4F4F4]">OmniDesk</p>
+                <p className="font-hafferMono text-[10px] uppercase text-[#817F7F]">8 AI Specialists</p>
+              </div>
+            )}
+          </div>
           {!isCollapsed && (
-            <div>
-              <p className="font-hafferVf text-sm font-bold tracking-tight text-[#F4F4F4]">OmniDesk</p>
-              <p className="font-hafferMono text-[10px] uppercase text-[#817F7F]">8 AI Specialists</p>
-            </div>
+            <button
+              aria-label="Collapse sidebar"
+              className="ml-auto hidden size-7 shrink-0 items-center justify-center rounded-lg text-[#817F7F] transition-colors hover:bg-[#201D1D] hover:text-[#F4F4F4] md:inline-flex"
+              onClick={onToggleCollapsed}
+              title="Collapse sidebar"
+              type="button"
+            >
+              <PanelLeftClose className="size-4" />
+            </button>
           )}
         </div>
-        {!isCollapsed && (
+
+        <div className="flex w-full flex-col gap-2.5 px-1 pb-1 pt-2.5">
+          {onBackToLanding && !isCollapsed && (
+            <button
+              className="flex h-9 items-center gap-2 rounded-xl border border-[#312E2E] bg-[#201D1D] px-3.5 text-xs font-medium text-[#B8B8B8] transition-all hover:border-[#6840FF] hover:text-[#F4F4F4]"
+              onClick={onBackToLanding}
+              type="button"
+            >
+              <ArrowLeft className="size-3" />
+              <span>Back to Landing</span>
+            </button>
+          )}
+
           <button
-            aria-label="Collapse sidebar"
-            className="ml-auto hidden size-7 shrink-0 items-center justify-center rounded-lg text-[#817F7F] transition-colors hover:bg-[#201D1D] hover:text-[#F4F4F4] md:inline-flex"
-            onClick={() => setIsCollapsed(true)}
-            title="Collapse sidebar"
+            className={[
+              "flex h-9 items-center gap-2 rounded-xl text-xs font-semibold transition-all duration-200",
+              activeTheme.badge,
+              activeTheme.hover,
+              isCollapsed ? "mx-auto size-9 justify-center" : "px-3.5",
+            ].join(" ")}
+            disabled={isActiveDeskLoading}
+            onClick={onNewChat}
+            title="New Conversation"
             type="button"
           >
-            <PanelLeftClose className="size-4" />
+            <CirclePlus className="size-3.5" />
+            {!isCollapsed && <span>New Conversation</span>}
           </button>
-        )}
-      </div>
 
-      {/* Back to Landing */}
-      {onBackToLanding && !isCollapsed && (
-        <button
-          className="mx-1 mt-1 flex items-center gap-2 rounded-full border border-[#312E2E] bg-[#201D1D] px-3 py-1.5 text-xs text-[#B8B8B8] transition-all hover:border-[#6840FF] hover:text-[#F4F4F4]"
-          onClick={onBackToLanding}
-          type="button"
-        >
-          <ArrowLeft className="size-3" />
-          <span>Back to Landing</span>
-        </button>
-      )}
+          {!isCollapsed && (
+            <label className="flex h-9 items-center gap-2 rounded-xl border border-[#312E2E] bg-[#201D1D] px-3.5 text-[#817F7F] focus-within:border-[#6840FF]">
+              <Search className="size-3 shrink-0" aria-hidden="true" />
+              <input
+                aria-label="Search 8 desks"
+                className="min-w-0 flex-1 bg-transparent text-xs outline-none placeholder:text-[#817F7F] text-[#F4F4F4]"
+                onChange={(event) => setQuery(event.target.value)}
+                placeholder="Search 8 desks…"
+                value={query}
+              />
+              {query && (
+                <button
+                  aria-label="Clear filter"
+                  className="inline-flex size-4 shrink-0 items-center justify-center rounded text-[#817F7F] hover:text-[#F4F4F4]"
+                  onClick={() => setQuery("")}
+                  type="button"
+                >
+                  <X className="size-3" aria-hidden="true" />
+                </button>
+              )}
+            </label>
+          )}
+        </div>
 
-      <div className="flex flex-col overflow-hidden pb-4 pt-4">
-        {/* New Conversation Button (Pill 51.2px) */}
-        <button
-          className={[
-            "flex h-9 items-center gap-2 rounded-full border border-[#A1FF62]/40 bg-[#A1FF62]/10 text-xs font-semibold text-[#A1FF62] transition-all duration-200 hover:bg-[#A1FF62] hover:text-[#201D1D]",
-            isCollapsed ? "mx-auto size-9 justify-center" : "px-3.5",
-          ].join(" ")}
-          disabled={isProcessing}
-          onClick={onNewChat}
-          title="New Conversation"
-          type="button"
-        >
-          <CirclePlus className="size-3.5" />
-          {!isCollapsed && <span>New Conversation</span>}
-        </button>
-
-        {/* Search Input */}
-        {!isCollapsed && (
-          <label className="mt-3.5 flex h-8 items-center gap-2 rounded-full border border-[#312E2E] bg-[#201D1D] px-3 text-[#817F7F] focus-within:border-[#6840FF]">
-            <Search className="size-3 shrink-0" aria-hidden="true" />
-            <input
-              aria-label="Search 8 desks"
-              className="min-w-0 flex-1 bg-transparent text-xs outline-none placeholder:text-[#817F7F] text-[#F4F4F4]"
-              onChange={(event) => setQuery(event.target.value)}
-              placeholder="Search 8 desks…"
-              value={query}
-            />
-            {query && (
-              <button
-                aria-label="Clear filter"
-                className="inline-flex size-4 shrink-0 items-center justify-center rounded text-[#817F7F] hover:text-[#F4F4F4]"
-                onClick={() => setQuery("")}
-                type="button"
-              >
-                <X className="size-3" aria-hidden="true" />
-              </button>
-            )}
-          </label>
-        )}
-
-        {/* Specialist Desks Section */}
-        <div className="scrollbar-hidden mt-5 min-h-0 overflow-y-auto">
-          <>
-            <TooltipProvider>
-              <div className="mt-2 space-y-1 py-1">
+        <div className="scrollbar-hidden mt-4 flex min-h-0 flex-1 flex-col justify-between overflow-y-auto py-2">
+          {!isCollapsed && (
+            <h2 className="mb-2 px-3 text-[10px] font-semibold tracking-wider text-zinc-500 uppercase">
+              SPECIALIST DESKS
+            </h2>
+          )}
+          <TooltipProvider>
+            <div className="flex flex-1 flex-col justify-between gap-2 py-1">
                 {isLoading && (
                   <p className="flex items-center gap-2 px-2 py-3 text-xs text-[#817F7F]">
                     <LoaderCircle className="size-3.5 animate-spin text-[#A1FF62]" />
@@ -194,32 +203,35 @@ export function AppSidebar({
                 )}
                 {filteredAgents.map((agent) => {
                   const isActive = activeAgentId === agent.id;
+                  const theme = getDeskTheme(agent.id);
                   const workspaceButton = (
                     <button
                       className={[
-                        "group flex w-full items-center gap-2.5 rounded-xl py-2 text-left text-xs font-medium transition-all duration-200",
-                        isCollapsed ? "justify-center px-0 min-h-10" : "px-3 min-h-9",
+                        "group flex h-10 max-h-[52px] min-h-10 w-full flex-1 items-center justify-between gap-3 rounded-xl px-3 text-left font-sans text-[15px] leading-none tracking-tight transition-all duration-150",
+                        isCollapsed ? "justify-center px-0" : "",
                         isActive
-                          ? "border border-[#A1FF62]/40 bg-[#A1FF62]/15 text-[#F4F4F4] shadow-[0_0_16px_rgba(161,255,98,0.2)]"
-                          : "border border-transparent text-[#B8B8B8] hover:bg-[#201D1D] hover:text-[#F4F4F4]",
+                          ? `${theme.activeRow} ${theme.hover} font-semibold`
+                          : `border border-transparent font-medium text-zinc-200 ${theme.hover}`,
                       ].join(" ")}
-                      disabled={isProcessing}
                       key={agent.id}
                       onClick={() => onAgentChange(agent)}
                       type="button"
                     >
-                      <span className={`flex size-6 shrink-0 items-center justify-center rounded-lg transition-colors ${
-                        isActive
-                          ? "bg-[#A1FF62] text-[#201D1D]"
-                          : "bg-[#201D1D] text-[#817F7F] group-hover:text-[#A1FF62]"
-                      }`}>
+                      <span className={`flex size-7 shrink-0 items-center justify-center rounded-lg transition-all duration-150 ${theme.iconBadge}`}>
                         <AgentIcon agent={agent} className="size-3.5" aria-hidden="true" />
                       </span>
                       {!isCollapsed && (
                         <>
-                          <span className="min-w-0 flex-1 truncate">{agent.name.replace(" Desk", "")}</span>
+                          <span className={`min-w-0 flex-1 truncate ${isActive ? theme.text : "text-zinc-200"} ${theme.groupHoverText}`}>{agent.name.replace(" Desk", "")}</span>
                           {isActive && (
-                            <Zap className="size-3 fill-current text-[#A1FF62]" />
+                            <Zap className={`size-3 fill-current ${theme.text}`} />
+                          )}
+                          {loadingByDesk[agent.id] && (
+                            <span
+                              aria-label={`${agent.name} is generating a response`}
+                              className={`size-1.5 shrink-0 animate-pulse rounded-full ${theme.activity}`}
+                              title="Generating response"
+                            />
                           )}
                         </>
                       )}
@@ -233,10 +245,19 @@ export function AppSidebar({
                     workspaceButton
                   );
                 })}
-              </div>
-            </TooltipProvider>
-          </>
+            </div>
+          </TooltipProvider>
         </div>
+      </div>
+      <div
+        className={[
+          "mt-auto flex w-full items-center border-t border-white/10 px-3 pt-3 pb-3 text-[11px] text-zinc-500",
+          isCollapsed ? "justify-center px-0" : "gap-2",
+        ].join(" ")}
+        title="8 Desks Online"
+      >
+        <span className="size-2 shrink-0 rounded-full bg-[#84cc16]" />
+        {!isCollapsed && <span>8 Desks Online</span>}
       </div>
     </aside>
   );
