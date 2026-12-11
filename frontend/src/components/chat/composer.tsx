@@ -7,10 +7,10 @@ import {
   useEffect,
   useRef,
 } from "react";
-import { CornerDownLeft, Plus, Zap } from "lucide-react";
+import { Plus, Zap } from "lucide-react";
 
 import type { Agent } from "@/lib/api";
-import { AgentIcon } from "@/components/assistant/agent-icon";
+import { AgentIcon, getDeskTheme } from "@/components/assistant/agent-icon";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 
@@ -32,6 +32,7 @@ export function Composer({
   placeholder = "Describe the work in front of you…",
 }: ComposerProps) {
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const theme = agent ? getDeskTheme(agent.id) : null;
 
   useEffect(() => {
     const textarea = textareaRef.current;
@@ -65,15 +66,14 @@ export function Composer({
       <form className="pointer-events-auto w-full max-w-3xl font-hafferXh" onSubmit={submit}>
         <div className="relative mx-auto w-full rounded-2xl border border-[#312E2E] bg-[#201D1D]/95 shadow-[0_24px_60px_-16px_rgba(0,0,0,0.7)] backdrop-blur-2xl">
           {/* Top metadata strip */}
-          <div className="flex w-full items-center justify-between border-b border-[#312E2E] px-4 pb-2 pt-2.5 text-xs text-[#817F7F]">
-            <div className="inline-flex items-center gap-1.5 rounded-full bg-[#A1FF62]/10 px-3 py-1 font-hafferMono text-[11px] font-semibold text-[#A1FF62]">
+          <div className="flex w-full items-center border-b border-[#312E2E] px-4 pb-2 pt-2.5 text-xs text-[#817F7F]">
+            <div className={[
+              "inline-flex items-center gap-1.5 rounded-full px-3 py-1 font-hafferMono text-[11px] font-semibold",
+              theme?.badge ?? "border border-[#312E2E] bg-[#151313] text-[#817F7F]",
+            ].join(" ")}>
               {agent ? <AgentIcon agent={agent} className="size-3" /> : <Plus className="size-3" />}
               {agent?.name ?? "Choose a desk"}
             </div>
-            <span className="inline-flex items-center gap-1.5 text-[11px] text-[#817F7F]">
-              <span className="size-1.5 rounded-full bg-[#A1FF62]" />
-              Deterministic Pipeline Active
-            </span>
           </div>
 
           {/* Text input area */}
@@ -100,15 +100,6 @@ export function Composer({
             >
               <Zap className="size-3.5 fill-current" aria-hidden="true" />
             </Button>
-          </div>
-
-          {/* Bottom hint */}
-          <div className="flex w-full items-center justify-between px-4 pb-2.5 text-[10px] text-[#817F7F]">
-            <span>Enter to send · Shift+Enter for new line</span>
-            <span className="hidden items-center gap-1 font-hafferMono sm:inline-flex">
-              <CornerDownLeft className="size-2.5 text-[#A1FF62]" />
-              <kbd className="rounded border border-[#312E2E] bg-[#151313] px-1.5 py-0.5 text-[9px] text-[#F4F4F4]">Return</kbd>
-            </span>
           </div>
         </div>
       </form>
