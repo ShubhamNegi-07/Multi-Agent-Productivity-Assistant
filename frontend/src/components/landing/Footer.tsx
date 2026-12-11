@@ -1,4 +1,5 @@
-import { ArrowRight, Zap } from "lucide-react";
+import { ArrowRight, ArrowUp, Zap } from "lucide-react";
+import { OmniLogo } from "@/components/brand/OmniLogo";
 
 interface FooterProps {
   onLaunchApp: () => void;
@@ -44,33 +45,119 @@ export function CtaBanner({ onLaunchApp }: FooterProps) {
   );
 }
 
-export function Footer() {
+export function Footer({ onLaunchApp }: FooterProps) {
   return (
-    <footer className="border-t border-[#312E2E] bg-[#151313] px-4 py-10 sm:px-6 lg:px-8">
-      <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-6 sm:flex-row">
-        {/* Brand */}
-        <div className="flex items-center gap-3">
-          <div className="flex size-7 items-center justify-center rounded-full bg-[#6840FF] text-[#F4F4F4] font-bold text-xs">
-            A
+    <footer className="border-t border-white/10 bg-[#0f0f0f] text-zinc-300">
+      <div className="mx-auto max-w-7xl px-6 pt-16 pb-10 lg:px-8">
+        <div className="grid grid-cols-1 items-start gap-10 md:grid-cols-2 lg:grid-cols-12 lg:gap-8">
+          <div className="flex flex-col md:col-span-2 lg:col-span-5">
+            <OmniLogo />
+            <p className="mt-4 max-w-sm text-sm leading-relaxed text-zinc-400">
+              Multi-agent AI workspace routing your tasks across 8 domain-specialized desks for
+              finance, travel, planning, career, and study.
+            </p>
+            <div className="mt-5 inline-flex w-fit items-center gap-2 rounded-full border border-white/10 bg-white/[0.03] px-3.5 py-2 text-xs">
+              <span className="size-2 animate-pulse rounded-full bg-[#84cc16]" />
+              <span className="text-zinc-200">All Systems Operational</span>
+            </div>
           </div>
-          <span className="font-hafferVf text-sm font-semibold tracking-tight text-[#F4F4F4]">
-            OmniDesk
-          </span>
-          <span className="text-xs text-[#817F7F]">
-            · Multi-Agent Workspace
-          </span>
+
+          <div className="lg:col-span-3">
+            <h2 className="mb-4 text-sm font-semibold text-white">Specialist Desks</h2>
+            <ul className="space-y-3 text-sm text-zinc-400">
+              <li>
+                <a className="transition-colors hover:text-[#84cc16]" href="#desks">
+                  Weather &amp; Travel
+                </a>
+              </li>
+              <li>
+                <a className="transition-colors hover:text-[#84cc16]" href="#desks">
+                  Finance &amp; Planning
+                </a>
+              </li>
+              <li>
+                <a className="transition-colors hover:text-[#84cc16]" href="#desks">
+                  Career &amp; Study
+                </a>
+              </li>
+              <li>
+                <a className="transition-colors hover:text-[#84cc16]" href="#desks">
+                  Health &amp; Kitchen
+                </a>
+              </li>
+            </ul>
+          </div>
+
+          <div className="lg:col-span-2">
+            <h2 className="mb-4 text-sm font-semibold text-white">Product</h2>
+            <ul className="space-y-3 text-sm text-zinc-400">
+              <li>
+                <a className="transition-colors hover:text-[#84cc16]" href="#playground">
+                  Interactive Playground
+                </a>
+              </li>
+              <li>
+                <a className="transition-colors hover:text-[#84cc16]" href="#architecture">
+                  How It Works
+                </a>
+              </li>
+              <li>
+                <a className="transition-colors hover:text-[#84cc16]" href="#architecture">
+                  Architecture
+                </a>
+              </li>
+              <li>
+                <button
+                  className="transition-colors hover:text-[#84cc16]"
+                  onClick={onLaunchApp}
+                  type="button"
+                >
+                  Open Workspace
+                </button>
+              </li>
+            </ul>
+          </div>
+
+          <div className="lg:col-span-2">
+            <h2 className="mb-4 text-sm font-semibold text-white">Connect</h2>
+            <ul className="space-y-3 text-sm text-zinc-400">
+              <li>
+                <a
+                  className="transition-colors hover:text-[#84cc16]"
+                  href="https://github.com/ShubhamNegi-07"
+                  rel="noreferrer"
+                  target="_blank"
+                >
+                  GitHub ↗
+                </a>
+              </li>
+              <li>
+                <a className="transition-colors hover:text-[#84cc16]" href="/docs">
+                  API Documentation ↗
+                </a>
+              </li>
+              <li>
+                <button
+                  className="transition-colors hover:text-[#84cc16]"
+                  onClick={onLaunchApp}
+                  type="button"
+                >
+                  Open Workspace
+                </button>
+              </li>
+            </ul>
+          </div>
         </div>
 
-        {/* Status & Links */}
-        <div className="flex flex-wrap items-center gap-6">
-          <div className="flex items-center gap-2 rounded-full border border-[#312E2E] bg-[#201D1D] px-3.5 py-1 text-xs text-[#817F7F]">
-            <span className="size-2 rounded-full bg-[#A1FF62] animate-pulse" />
-            <span className="text-[#F4F4F4]">FastAPI & 8 Desks Active</span>
-          </div>
-
-          <span className="text-xs text-[#817F7F]">
-            © {new Date().getFullYear()} OmniDesk. Built with FastAPI & LangChain.
-          </span>
+        <div className="mt-12 flex flex-col items-center justify-between gap-4 border-t border-white/10 pt-6 text-xs text-zinc-500 sm:flex-row">
+          <span>© 2026 OmniDesk.</span>
+          <button
+            className="inline-flex items-center gap-1.5 text-zinc-400 transition-colors hover:text-[#84cc16]"
+            onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+            type="button"
+          >
+            Back to top <ArrowUp className="size-3" aria-hidden="true" />
+          </button>
         </div>
       </div>
     </footer>
