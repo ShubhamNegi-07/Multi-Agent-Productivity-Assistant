@@ -6,6 +6,7 @@ import {
   Zap,
 } from "lucide-react";
 import { OmniLogo } from "@/components/brand/OmniLogo";
+import { DeskIcon, getDeskTheme } from "@/components/assistant/agent-icon";
 
 interface NavbarProps {
   onLaunchApp: () => void;
@@ -49,13 +50,13 @@ export function Navbar({ onLaunchApp }: NavbarProps) {
               <div className="absolute left-0 top-full mt-2 w-64 rounded-xl border border-[#312E2E] bg-[#201D1D]/95 p-2 shadow-2xl backdrop-blur-xl animate-osmo-up">
                 {deskLinks.map((desk) => (
                   <a
-                    className="flex flex-col rounded-lg px-3 py-2 transition-colors hover:bg-[#151313] hover:text-[#A1FF62]"
+                    className={`group flex flex-col rounded-lg px-3 py-2 transition-colors ${getDeskTheme(desk.id).hover}`}
                     href={`#desks`}
                     key={desk.id}
                   >
                     <div className="flex items-center gap-2">
-                      <span className="size-1.5 rounded-full bg-[#A1FF62]" />
-                      <span className="font-hafferXh text-xs font-semibold text-[#F4F4F4]">{desk.name}</span>
+                      <DeskIcon deskId={desk.id} className="size-5 shrink-0" />
+                      <span className={`font-hafferXh text-xs font-semibold text-[#F4F4F4] ${getDeskTheme(desk.id).groupHoverText}`}>{desk.name}</span>
                     </div>
                     <span className="text-[10px] text-[#817F7F] pl-3.5">{desk.desc}</span>
                   </a>
@@ -113,12 +114,15 @@ export function Navbar({ onLaunchApp }: NavbarProps) {
           <div className="space-y-1">
             {deskLinks.map((desk) => (
               <a
-                className="block rounded-lg px-3 py-2 text-sm text-[#B8B8B8] transition-colors hover:text-[#A1FF62]"
+                className={`group block rounded-lg px-3 py-2 text-sm text-[#B8B8B8] transition-colors ${getDeskTheme(desk.id).hover}`}
                 href={`#desks`}
                 key={desk.id}
                 onClick={() => setIsMobileOpen(false)}
               >
-                {desk.name}
+                <span className="flex items-center gap-2">
+                  <DeskIcon deskId={desk.id} className="size-5 shrink-0" />
+                  {desk.name}
+                </span>
               </a>
             ))}
           </div>
