@@ -187,9 +187,9 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 
       const payload = (await response.json()) as ApiErrorPayload;
 
-      if (payload.detail) {
+      if (typeof payload.detail === "string" && payload.detail.trim()) {
 
-        detail = payload.detail;
+        detail = payload.detail.trim();
 
       }
 
