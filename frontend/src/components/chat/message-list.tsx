@@ -6,7 +6,7 @@ import { Check, Clipboard, Zap } from "lucide-react";
 import type { Agent, ChatMessage } from "@/lib/api";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
-import { AgentIcon } from "@/components/assistant/agent-icon";
+import { AgentIcon, getDeskTheme } from "@/components/assistant/agent-icon";
 
 export interface DisplayMessage extends ChatMessage {
   id: string;
@@ -67,6 +67,7 @@ function AgentMessage({
   message: DisplayMessage;
 }) {
   const [copied, setCopied] = useState(false);
+  const theme = getDeskTheme(activeAgent.id);
 
   async function copyMessage() {
     try {
@@ -81,7 +82,7 @@ function AgentMessage({
   return (
     <div className="group flex items-start gap-3.5">
       <Avatar className="mt-0.5 size-7 shrink-0 rounded-lg">
-        <AvatarFallback className="rounded-lg bg-[#201D1D] border border-[#312E2E] text-[#A1FF62]">
+        <AvatarFallback className={`rounded-lg ${theme.iconBadge}`}>
           <AgentIcon agent={activeAgent} className="size-3.5" aria-hidden="true" />
         </AvatarFallback>
       </Avatar>
@@ -94,8 +95,8 @@ function AgentMessage({
             <span className="rounded-full bg-[#F84131]/15 px-2 py-0.5 font-hafferMono text-[10px] font-semibold text-[#F84131]">Error</span>
           )}
           {message.elapsedMs !== undefined && (
-            <span className="inline-flex items-center gap-1 rounded-full border border-[#312E2E] bg-[#151313] px-2 py-0.5 font-hafferMono text-[10px] tabular-nums text-[#817F7F]">
-              <Zap className="size-2.5 text-[#A1FF62]" />
+            <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 font-hafferMono text-[10px] tabular-nums ${theme.badge}`}>
+              <Zap className={`size-2.5 ${theme.text}`} />
               {(message.elapsedMs / 1000).toFixed(2)}s
             </span>
           )}
@@ -130,17 +131,18 @@ function AgentMessage({
 }
 
 function TypingIndicator({ agent }: { agent: Agent }) {
+  const theme = getDeskTheme(agent.id);
   return (
     <div className="flex items-center gap-3 px-1 text-sm text-[#817F7F]" role="status">
       <Avatar className="size-7 rounded-lg">
-        <AvatarFallback className="rounded-lg bg-[#201D1D] border border-[#312E2E] text-[#A1FF62]">
+        <AvatarFallback className={`rounded-lg ${theme.iconBadge}`}>
           <AgentIcon agent={agent} className="size-3.5" aria-hidden="true" />
         </AvatarFallback>
       </Avatar>
       <div className="flex items-center gap-2">
         <span
           aria-hidden="true"
-          className="thinking-spinner size-3.5 shrink-0 rounded-full border-2 border-[#A1FF62]/30 border-t-[#A1FF62]"
+          className={`thinking-spinner size-3.5 shrink-0 rounded-full border-2 ${theme.spinner}`}
         />
         <span className="text-xs text-[#817F7F]">
           {agent.name} is executing tools…
