@@ -297,18 +297,15 @@ export function AssistantPage({ onBackToLanding }: AssistantPageProps) {
 
   const handleExpandSidebar = useCallback(() => {
     setIsSidebarCollapsed(false);
-    if (window.matchMedia("(max-width: 767px)").matches) {
-      setIsMobileSidebarOpen(true);
-    }
   }, []);
 
   return (
-    <div className="app-bg relative flex h-dvh overflow-hidden bg-[#151313] text-[#F4F4F4]">
+    <div className="app-bg relative flex h-dvh min-h-dvh overflow-x-hidden bg-[#151313] text-[#F4F4F4]">
       {/* Desktop Sidebar */}
-      <div className="hidden shrink-0 md:block">
+      <div className={isSidebarCollapsed ? "hidden" : "hidden shrink-0 lg:block"}>
         <AppSidebar
           activeAgentId={activeAgent?.id ?? ""}
-          isCollapsed={isSidebarCollapsed}
+          isCollapsed={false}
           isActiveDeskLoading={isActiveDeskLoading}
           loadingByDesk={loadingByDesk}
           onAgentChange={handleAgentChange}
@@ -320,12 +317,12 @@ export function AssistantPage({ onBackToLanding }: AssistantPageProps) {
         />
       </div>
 
-      {/* Mobile Drawer */}
+      {/* Mobile and tablet drawer */}
       <Sheet open={isMobileSidebarOpen} onOpenChange={setIsMobileSidebarOpen}>
         <SheetContent>
           <AppSidebar
             activeAgentId={activeAgent?.id ?? ""}
-            isCollapsed={isSidebarCollapsed}
+            isCollapsed={false}
             isActiveDeskLoading={isActiveDeskLoading}
             loadingByDesk={loadingByDesk}
             onAgentChange={handleMobileAgentChange}
@@ -340,11 +337,11 @@ export function AssistantPage({ onBackToLanding }: AssistantPageProps) {
 
       <main className="relative flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
         {/* App Bar Header */}
-        <header className="flex h-16 items-center gap-3.5 border-b border-[#312E2E] bg-[#151313]/90 px-4 backdrop-blur-xl sm:px-6">
+        <header className="flex h-auto min-h-[calc(4rem+env(safe-area-inset-top))] min-w-0 shrink-0 flex-nowrap items-center gap-2 border-b border-[#312E2E] bg-[#151313]/90 px-3 pt-[env(safe-area-inset-top)] backdrop-blur-xl sm:gap-3 sm:px-6">
           {isSidebarCollapsed && (
             <button
               aria-label="Expand sidebar"
-              className="inline-flex size-9 shrink-0 items-center justify-center rounded-lg text-[#817F7F] transition-colors hover:bg-[#201D1D] hover:text-[#F4F4F4]"
+              className="hidden size-11 min-w-11 shrink-0 items-center justify-center rounded-lg text-[#817F7F] transition-colors hover:bg-[#201D1D] hover:text-[#F4F4F4] lg:inline-flex"
               onClick={handleExpandSidebar}
               title="Expand sidebar"
               type="button"
@@ -354,7 +351,8 @@ export function AssistantPage({ onBackToLanding }: AssistantPageProps) {
           )}
           <button
             aria-label="Open navigation"
-            className="inline-flex size-9 shrink-0 items-center justify-center rounded-lg text-[#817F7F] hover:bg-[#201D1D] hover:text-[#F4F4F4] md:hidden"
+            aria-expanded={isMobileSidebarOpen}
+            className="inline-flex size-11 min-w-11 shrink-0 items-center justify-center rounded-lg text-[#817F7F] hover:bg-[#201D1D] hover:text-[#F4F4F4] lg:hidden"
             onClick={() => setIsMobileSidebarOpen(true)}
             type="button"
           >
@@ -363,12 +361,12 @@ export function AssistantPage({ onBackToLanding }: AssistantPageProps) {
 
           {onBackToLanding && (
             <button
-              className="flex items-center gap-1.5 rounded-full border border-[#312E2E] bg-[#201D1D] px-3 py-1 text-xs text-[#817F7F] transition-colors hover:text-[#A1FF62] md:hidden"
+              aria-label="Back to landing page"
+              className="inline-flex size-11 min-w-11 shrink-0 items-center justify-center rounded-full border border-[#312E2E] bg-[#201D1D] text-xs text-[#817F7F] transition-colors hover:text-[#A1FF62] lg:hidden"
               onClick={onBackToLanding}
               type="button"
             >
-              <ArrowLeft className="size-3" />
-              <span>Landing</span>
+              <ArrowLeft className="size-4" />
             </button>
           )}
 
@@ -378,19 +376,19 @@ export function AssistantPage({ onBackToLanding }: AssistantPageProps) {
             </AvatarFallback>
           </Avatar>
 
-          <div className="min-w-0 border-l border-[#312E2E] pl-3.5">
-            <div className="flex items-center gap-2 text-base sm:text-lg">
-              <span className="text-[#817F7F]">OmniDesk</span>
-              <span className="text-[#817F7F]/40">/</span>
-              <span className={`font-hafferVf font-bold ${activeAgent ? activeTheme.text : "text-[#F4F4F4]"}`}>{activeAgent?.name ?? "Workspace"}</span>
-              <ChevronDown className={`size-4 ${activeAgent ? activeTheme.text : "text-[#817F7F]"}`} />
+          <div className="min-w-0 flex-1 border-l border-[#312E2E] pl-2 sm:pl-3.5">
+            <div className="flex min-w-0 items-center gap-1.5 text-base sm:gap-2 sm:text-lg">
+              <span className="hidden shrink-0 text-[#817F7F] sm:inline">OmniDesk</span>
+              <span className="hidden shrink-0 text-[#817F7F]/40 sm:inline">/</span>
+              <span className={`min-w-0 truncate font-hafferVf font-bold ${activeAgent ? activeTheme.text : "text-[#F4F4F4]"}`}>{activeAgent?.name ?? "Workspace"}</span>
+              <ChevronDown className={`size-4 shrink-0 ${activeAgent ? activeTheme.text : "text-[#817F7F]"}`} />
             </div>
           </div>
 
-          <div className="ml-auto flex items-center gap-3">
+          <div className="ml-auto flex shrink-0 items-center gap-2">
             <button
               className={[
-                "hidden items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-medium transition-all sm:inline-flex",
+                "hidden min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-medium transition-all sm:inline-flex",
                 activeTheme.badge,
                 activeTheme.hover,
               ].join(" ")}
@@ -406,15 +404,11 @@ export function AssistantPage({ onBackToLanding }: AssistantPageProps) {
 
         {/* Chat Scroll View */}
         <div
-          className={`min-h-0 flex-1 pt-3 ${
-            currentMessages.length === 0
-              ? "overflow-hidden"
-              : "scrollbar-hidden overflow-y-auto pb-56 pt-4"
-          }`}
+          className="scrollbar-hidden min-h-0 flex-1 overflow-y-auto overscroll-contain pt-3 pb-36 sm:pb-40"
           ref={chatScrollRef}
         >
           {!activeAgent ? (
-            <div className="mx-auto flex h-full max-w-md flex-col items-center justify-center px-6 text-center">
+            <div className="mx-auto flex min-h-full max-w-md flex-col items-center justify-center px-6 text-center">
               {agentLoadError ? (
                 <>
                   <div className="flex size-12 items-center justify-center rounded-2xl border border-red-500/30 bg-red-500/10 text-red-400">
