@@ -46,10 +46,10 @@ module.exports = {
         },
       },
       borderRadius: {
-        pill: "51.2px",
-        osmoCard: "8.53333px",
-        osmoSm: "4.26667px",
-        osmoLg: "17.0667px",
+        pill: "3.2rem",
+        osmoCard: "0.533333rem",
+        osmoSm: "0.266667rem",
+        osmoLg: "1.06667rem",
       },
       fontFamily: {
         hafferXh: ["'Haffer XH'", "Arial", "sans-serif"],
