@@ -44,25 +44,25 @@ const tiers = [
 
 export function PricingTable() {
   return (
-    <section id="platform" className="bg-[#151313] px-4 py-24 sm:px-6 lg:px-8 border-t border-[#312E2E]">
+    <section id="platform" className="border-t border-[#312E2E] bg-[#151313] px-4 py-12 sm:px-6 sm:py-20 lg:px-8">
       <div className="mx-auto max-w-6xl">
-        <div className="mb-14 text-center">
+        <div className="mb-10 text-center sm:mb-14">
           <div className="osmo-mono-badge mb-3 inline-flex items-center gap-1.5 border border-[#312E2E] bg-[#201D1D] text-[#A1FF62]">
             Built for Focused Work
           </div>
-          <h2 className="font-hafferXh text-3xl font-normal tracking-tight text-[#F4F4F4] sm:text-5xl">
+          <h2 className="fluid-section-heading font-hafferXh text-2xl font-normal tracking-tight text-[#F4F4F4] sm:text-3xl">
             One Workspace. Eight Specialist Desks.
           </h2>
-          <p className="mx-auto mt-4 max-w-md text-sm leading-6 text-[#B8B8B8]">
+          <p className="fluid-body mx-auto mt-4 max-w-md leading-relaxed text-[#B8B8B8]">
             OmniDesk brings practical AI tools into one calm workspace, so you
             can move from a question to a clear next step.
           </p>
         </div>
 
-        <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 sm:gap-6 lg:grid-cols-3">
           {tiers.map((tier) => (
             <div
-              className={`relative flex flex-col justify-between rounded-xl p-7 transition-all duration-200 ${
+              className={`relative flex min-w-0 flex-col justify-between rounded-xl p-5 transition-all duration-200 sm:p-7 ${
                 tier.featured
                   ? "border-2 border-[#6840FF] bg-[#201D1D] shadow-[0_0_40px_rgba(104,64,255,0.25)]"
                   : "border border-[#312E2E] bg-[#201D1D]/70 hover:border-[#4F4C4C]"
@@ -71,7 +71,7 @@ export function PricingTable() {
             >
               {tier.featured && (
                 <div className="absolute -top-3.5 left-1/2 z-10 -translate-x-1/2">
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-[#A1FF62] px-4 py-1 font-hafferMono text-[10px] uppercase font-bold text-[#201D1D] shadow-md">
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-[#A1FF62] px-4 py-1 font-hafferMono text-[0.625rem] uppercase font-bold text-[#201D1D] shadow-md">
                     <Zap className="size-3 fill-current" /> Core Workflow
                   </span>
                 </div>
@@ -102,7 +102,7 @@ export function PricingTable() {
 
               <div className="mt-8">
                 <button
-                  className={`w-full text-center text-sm font-medium transition-all duration-200 ${
+                  className={`min-h-11 w-full text-center text-sm font-medium transition-all duration-200 ${
                     tier.featured
                       ? "btn-osmo-purple py-3"
                       : "btn-osmo-stroke py-3 hover:border-[#817F7F]"
