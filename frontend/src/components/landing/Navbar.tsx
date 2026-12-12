@@ -28,18 +28,18 @@ export function Navbar({ onLaunchApp }: NavbarProps) {
   const [isDesksOpen, setIsDesksOpen] = useState(false);
 
   return (
-    <nav className="fixed inset-x-0 top-0 z-50 glass border-b border-[#312E2E] font-hafferXh">
-      <div className="mx-auto flex h-20 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
+    <nav className="fixed inset-x-0 top-0 z-50 glass border-b border-[#312E2E] pt-[env(safe-area-inset-top)] font-hafferXh">
+      <div className="mx-auto flex h-20 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
         {/* Brand Logo */}
-        <button className="cursor-pointer" onClick={onLaunchApp} type="button" aria-label="Open OmniDesk">
+        <button className="min-h-11 min-w-11 shrink-0 cursor-pointer" onClick={onLaunchApp} type="button" aria-label="Open OmniDesk">
           <OmniLogo />
         </button>
 
         {/* Desktop Navigation */}
-        <div className="hidden items-center gap-1 md:flex">
+        <div className="hidden min-w-0 items-center gap-2 lg:flex">
           <div className="relative">
             <button
-              className="flex items-center gap-1.5 rounded-full px-4 py-2 text-sm text-[#B8B8B8] transition-colors hover:text-[#F4F4F4]"
+              className="flex min-h-11 items-center gap-1.5 rounded-full px-3 py-2 text-sm text-[#B8B8B8] transition-colors hover:text-[#F4F4F4]"
               onClick={() => setIsDesksOpen(!isDesksOpen)}
               onBlur={() => setTimeout(() => setIsDesksOpen(false), 200)}
               type="button"
@@ -47,10 +47,10 @@ export function Navbar({ onLaunchApp }: NavbarProps) {
               8 Specialist Desks <ChevronDown className="size-3 text-[#817F7F]" />
             </button>
             {isDesksOpen && (
-              <div className="absolute left-0 top-full mt-2 w-64 rounded-xl border border-[#312E2E] bg-[#201D1D]/95 p-2 shadow-2xl backdrop-blur-xl animate-osmo-up">
+              <div className="absolute left-0 top-full mt-2 max-h-[calc(100dvh-5rem-env(safe-area-inset-top))] w-64 space-y-2 overflow-y-auto rounded-xl border border-[#312E2E] bg-[#201D1D]/95 p-2 shadow-2xl backdrop-blur-xl animate-osmo-up">
                 {deskLinks.map((desk) => (
                   <a
-                    className={`group flex flex-col rounded-lg px-3 py-2 transition-colors ${getDeskTheme(desk.id).hover}`}
+                    className={`group flex min-h-11 flex-col justify-center rounded-lg px-3 py-2 transition-colors ${getDeskTheme(desk.id).hover}`}
                     href={`#desks`}
                     key={desk.id}
                   >
@@ -58,7 +58,7 @@ export function Navbar({ onLaunchApp }: NavbarProps) {
                       <DeskIcon deskId={desk.id} className="size-5 shrink-0" />
                       <span className={`font-hafferXh text-xs font-semibold text-[#F4F4F4] ${getDeskTheme(desk.id).groupHoverText}`}>{desk.name}</span>
                     </div>
-                    <span className="text-[10px] text-[#817F7F] pl-3.5">{desk.desc}</span>
+                    <span className="pl-3.5 text-[0.625rem] text-[#817F7F]">{desk.desc}</span>
                   </a>
                 ))}
               </div>
@@ -66,19 +66,19 @@ export function Navbar({ onLaunchApp }: NavbarProps) {
           </div>
 
           <a
-            className="rounded-full px-4 py-2 text-sm text-[#B8B8B8] transition-colors hover:text-[#F4F4F4]"
+            className="inline-flex min-h-11 items-center rounded-full px-3 py-2 text-sm text-[#B8B8B8] transition-colors hover:text-[#F4F4F4]"
             href="#architecture"
           >
             How It Works
           </a>
           <a
-            className="rounded-full px-4 py-2 text-sm text-[#B8B8B8] transition-colors hover:text-[#F4F4F4]"
+            className="inline-flex min-h-11 items-center rounded-full px-3 py-2 text-sm text-[#B8B8B8] transition-colors hover:text-[#F4F4F4]"
             href="#desks"
           >
             Specialists
           </a>
           <a
-            className="rounded-full px-4 py-2 text-sm text-[#B8B8B8] transition-colors hover:text-[#F4F4F4]"
+            className="inline-flex min-h-11 items-center rounded-full px-3 py-2 text-sm text-[#B8B8B8] transition-colors hover:text-[#F4F4F4]"
             href="#platform"
           >
             About OmniDesk
@@ -86,9 +86,9 @@ export function Navbar({ onLaunchApp }: NavbarProps) {
         </div>
 
         {/* Action Buttons */}
-        <div className="hidden items-center gap-3 md:flex">
+        <div className="hidden shrink-0 items-center gap-3 lg:flex">
           <button
-            className="btn-osmo-purple text-sm py-2 px-6"
+            className="btn-osmo-purple min-h-11 text-sm py-2 px-6"
             onClick={onLaunchApp}
             type="button"
           >
@@ -99,7 +99,7 @@ export function Navbar({ onLaunchApp }: NavbarProps) {
 
         {/* Mobile Toggle */}
         <button
-          className="inline-flex size-10 items-center justify-center rounded-full text-[#F4F4F4] hover:bg-[#201D1D] md:hidden"
+          className="inline-flex size-11 min-w-11 shrink-0 items-center justify-center rounded-full text-[#F4F4F4] hover:bg-[#201D1D] lg:hidden"
           onClick={() => setIsMobileOpen(!isMobileOpen)}
           type="button"
           aria-label="Toggle menu"
@@ -110,11 +110,11 @@ export function Navbar({ onLaunchApp }: NavbarProps) {
 
       {/* Mobile Drawer */}
       {isMobileOpen && (
-        <div className="border-t border-[#312E2E] bg-[#151313]/95 px-5 pb-8 pt-4 backdrop-blur-2xl md:hidden">
-          <div className="space-y-1">
+        <div className="max-h-[calc(100dvh-5rem-env(safe-area-inset-top))] overflow-y-auto border-t border-[#312E2E] bg-[#151313]/95 px-5 pb-[max(2rem,env(safe-area-inset-bottom))] pt-4 backdrop-blur-2xl lg:hidden">
+          <div className="space-y-2">
             {deskLinks.map((desk) => (
               <a
-                className={`group block rounded-lg px-3 py-2 text-sm text-[#B8B8B8] transition-colors ${getDeskTheme(desk.id).hover}`}
+                className={`group flex min-h-11 items-center rounded-lg px-3 py-2 text-sm text-[#B8B8B8] transition-colors ${getDeskTheme(desk.id).hover}`}
                 href={`#desks`}
                 key={desk.id}
                 onClick={() => setIsMobileOpen(false)}
@@ -128,7 +128,7 @@ export function Navbar({ onLaunchApp }: NavbarProps) {
           </div>
           <div className="mt-5 flex flex-col gap-2.5 border-t border-[#312E2E] pt-5">
             <button
-              className="btn-osmo-purple w-full justify-center"
+              className="btn-osmo-purple min-h-11 w-full justify-center"
               onClick={() => { setIsMobileOpen(false); onLaunchApp(); }}
               type="button"
             >
