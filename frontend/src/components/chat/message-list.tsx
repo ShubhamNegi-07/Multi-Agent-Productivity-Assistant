@@ -28,7 +28,7 @@ export function MessageList({
   return (
     <div
       aria-live="polite"
-      className="mx-auto flex w-full max-w-3xl flex-col space-y-5 px-4 py-4"
+      className="mx-auto flex w-full max-w-3xl flex-col space-y-5 px-3 py-4 sm:px-6"
       role="log"
     >
       {messages.map((message) =>
@@ -50,8 +50,8 @@ export function MessageList({
 function UserMessage({ message }: { message: DisplayMessage }) {
   return (
     <div className="flex justify-end px-1">
-      <div className="max-w-[80%] rounded-2xl rounded-tr-sm bg-[#201D1D] border border-[#312E2E] px-4 py-3">
-        <p className="whitespace-pre-wrap text-sm leading-6 text-[#F4F4F4]">
+      <div className="max-w-[92%] break-words rounded-2xl rounded-tr-sm border border-[#312E2E] bg-[#201D1D] px-4 py-3 sm:max-w-[82%] lg:max-w-3xl">
+        <p className="break-words [overflow-wrap:anywhere] whitespace-pre-wrap text-sm leading-6 text-[#F4F4F4]">
           {message.content}
         </p>
       </div>
@@ -92,10 +92,10 @@ function AgentMessage({
             {message.agent || activeAgent.name}
           </span>
           {message.isError && (
-            <span className="rounded-full bg-[#F84131]/15 px-2 py-0.5 font-hafferMono text-[10px] font-semibold text-[#F84131]">Error</span>
+            <span className="rounded-full bg-[#F84131]/15 px-2 py-0.5 font-hafferMono text-[0.625rem] font-semibold text-[#F84131]">Error</span>
           )}
           {message.elapsedMs !== undefined && (
-            <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 font-hafferMono text-[10px] tabular-nums ${theme.badge}`}>
+            <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 font-hafferMono text-[0.625rem] tabular-nums ${theme.badge}`}>
               <Zap className={`size-2.5 ${theme.text}`} />
               {(message.elapsedMs / 1000).toFixed(2)}s
             </span>
@@ -103,7 +103,7 @@ function AgentMessage({
 
           <Button
             aria-label={copied ? "Copied response" : "Copy response"}
-            className="size-6 text-[#817F7F] opacity-0 transition-opacity duration-150 group-hover:opacity-100 hover:text-[#F4F4F4]"
+            className="size-11 min-w-11 text-[#817F7F] opacity-100 transition-opacity duration-150 hover:text-[#F4F4F4] sm:opacity-0 sm:group-hover:opacity-100"
             onClick={copyMessage}
             size="icon"
             variant="ghost"
@@ -115,10 +115,10 @@ function AgentMessage({
             )}
           </Button>
         </div>
-        <div className="mt-2 rounded-xl bg-[#201D1D] border border-[#312E2E] p-4">
+        <div className="mt-2 max-w-[92%] break-words rounded-xl border border-[#312E2E] bg-[#201D1D] p-4 sm:max-w-[82%] lg:max-w-3xl">
           <p
             className={[
-              "whitespace-pre-wrap text-sm leading-7 text-[#F4F4F4]/90",
+              "break-words [overflow-wrap:anywhere] whitespace-pre-wrap text-sm leading-7 text-[#F4F4F4]/90",
               message.isError ? "text-[#F84131]" : "",
             ].join(" ")}
           >
