@@ -209,13 +209,13 @@ export function EmptyState({
   const theme = getDeskTheme(agent.id);
 
   return (
-    <section className="relative mx-auto w-full max-w-5xl px-4 pb-4 pt-1 sm:px-8">
+    <section className="relative mx-auto w-full max-w-5xl px-3 pb-4 pt-1 sm:px-6">
       <div className="flex flex-col gap-4">
         {/* Desk Header Banner */}
         <div className="flex flex-col justify-between gap-3 rounded-xl border border-[#312E2E] bg-[#201D1D] p-4 sm:flex-row sm:items-center sm:p-5">
           <div>
             <div className="flex items-center gap-2">
-              <span className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 font-hafferMono text-[11px] font-bold ${theme.badge}`}>
+              <span className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 font-hafferMono text-[0.6875rem] font-bold ${theme.badge}`}>
                 <AgentIcon agent={agent} className="size-4" aria-hidden="true" />
                 {agent.name}
               </span>
@@ -227,9 +227,9 @@ export function EmptyState({
         </div>
 
         {/* Action Prompts Grid */}
-        <div className="grid min-w-0 grid-cols-1 gap-4 md:grid-cols-3">
+        <div className="grid min-w-0 grid-cols-1 gap-3 sm:gap-4 lg:grid-cols-12">
           {/* Quick Actions Card */}
-          <div className="min-w-0 rounded-xl border border-[#312E2E] bg-[#201D1D] p-4 sm:p-5 md:col-span-2">
+          <div className="min-w-0 rounded-xl border border-[#312E2E] bg-[#201D1D] p-4 sm:p-5 lg:col-span-8">
             <div className="flex items-center justify-between">
               <div>
                 <p className="font-hafferVf text-base font-bold text-[#F4F4F4]">Quick Actions & Prompts</p>
@@ -240,7 +240,7 @@ export function EmptyState({
               </div>
             </div>
 
-            <div className="mt-4 grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-3">
+            <div className="mt-4 grid min-w-0 grid-cols-1 gap-3 sm:gap-4 md:grid-cols-3">
               {copy.prompts.map(({ label, description, prompt }, index) => {
                 const Icon = promptIcons[index];
                 return (
@@ -256,7 +256,7 @@ export function EmptyState({
                         {label}
                         <ArrowUpRight className={`size-3 opacity-0 transition-opacity group-hover:opacity-100 ${theme.text} ${theme.groupHoverText}`} />
                       </span>
-                      <span className="mt-1 block text-[11px] leading-4 text-[#817F7F]">{description}</span>
+                      <span className="mt-1 block text-[0.6875rem] leading-4 text-[#817F7F]">{description}</span>
                     </span>
                   </button>
                 );
@@ -265,7 +265,7 @@ export function EmptyState({
           </div>
 
           {/* Desk Execution Specs Card */}
-          <div className="min-w-0 rounded-xl border border-[#312E2E] bg-[#201D1D] p-4 sm:p-5">
+          <div className="min-w-0 rounded-xl border border-[#312E2E] bg-[#201D1D] p-4 sm:p-5 lg:col-span-4">
             <p className="font-hafferVf text-base font-bold text-[#F4F4F4]">Desk Execution Specs</p>
             <p className="mt-1 text-xs text-[#817F7F]">Grounded reasoning & deterministic tools.</p>
 
@@ -276,7 +276,7 @@ export function EmptyState({
                 </div>
                 <div>
                   <p className="text-xs font-bold text-[#F4F4F4]">Zero Hallucination</p>
-                  <p className="mt-0.5 text-[11px] text-[#817F7F]">
+                  <p className="mt-0.5 text-[0.6875rem] text-[#817F7F]">
                     Numeric queries run through verified Python algorithms.
                   </p>
                 </div>
@@ -288,7 +288,7 @@ export function EmptyState({
                 </div>
                 <div>
                   <p className="text-xs font-bold text-[#F4F4F4]">Gemini Reasoning</p>
-                  <p className="mt-0.5 text-[11px] text-[#817F7F]">
+                  <p className="mt-0.5 text-[0.6875rem] text-[#817F7F]">
                     Synthesizes multi-step constraints and plans.
                   </p>
                 </div>
