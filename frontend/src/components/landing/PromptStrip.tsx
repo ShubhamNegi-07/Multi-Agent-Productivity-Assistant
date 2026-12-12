@@ -19,32 +19,32 @@ export function PromptStrip() {
   const activeTheme = activePrompt ? getDeskTheme(activePrompt.id) : null;
 
   return (
-    <section id="playground" className="border-y border-[#312E2E] bg-[#151313] px-4 py-12 sm:px-6 lg:px-8">
+    <section id="playground" className="border-y border-[#312E2E] bg-[#151313] px-4 py-12 sm:px-6 sm:py-20 lg:px-8">
       <div className="mx-auto w-full max-w-7xl">
-        <div className="mb-6 flex items-center justify-between">
-          <div className="flex items-center gap-2.5">
+        <div className="mb-6 flex flex-wrap items-center justify-between gap-2">
+          <div className="flex min-w-0 items-center gap-2">
             <div className="flex size-6 items-center justify-center rounded-full bg-[#6840FF]/20 text-[#6840FF]">
               <Zap className="size-3.5 fill-current" />
             </div>
-            <span className="font-hafferXh text-sm font-normal text-[#F4F4F4]">
+            <span className="font-hafferXh text-xs font-normal text-[#F4F4F4] sm:text-sm">
               Interactive Multi-Agent Playground
             </span>
             <span className="hidden text-xs text-[#817F7F] sm:inline">
               — Click any prompt to see which specialist desk handles it
             </span>
           </div>
-          <span className="font-hafferMono text-[10px] uppercase text-[#A1FF62]">
+          <span className="shrink-0 font-hafferMono text-[0.625rem] uppercase text-[#A1FF62]">
             8 Desks Connected
           </span>
         </div>
 
-        <div className="grid w-full grid-cols-1 gap-3.5 md:grid-cols-2">
+        <div className="grid w-full grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-6">
           {prompts.map((prompt, i) => {
             const isSelected = active === i;
             const theme = getDeskTheme(prompt.id);
             return (
               <button
-                className={`group flex w-full items-center justify-between gap-4 rounded-full border px-5 py-3.5 text-left text-xs transition-all duration-200 ${
+                className={`group flex min-h-11 w-full items-center justify-between gap-3 rounded-xl border px-4 py-3.5 text-left text-xs transition-all duration-200 sm:gap-4 sm:rounded-full sm:px-5 ${
                   isSelected
                     ? `${theme.activeRow} bg-[#201D1D]`
                     : `border-[#312E2E] bg-[#201D1D] text-[#B8B8B8] ${theme.hover}`
@@ -55,7 +55,7 @@ export function PromptStrip() {
               >
                 <span className="min-w-0 flex-1">{prompt.label}</span>
                 <span className="flex shrink-0 items-center gap-2.5">
-                  <span className={`rounded-full px-2 py-0.5 text-[10px] font-hafferMono uppercase ${theme.badge}`}>
+                  <span className={`rounded-full px-2 py-0.5 text-[0.625rem] font-hafferMono uppercase ${theme.badge}`}>
                     {prompt.desk} Desk
                   </span>
                   <ArrowRight className={`size-3 opacity-0 transition-opacity duration-200 group-hover:opacity-100 ${theme.text}`} />
@@ -77,7 +77,7 @@ export function PromptStrip() {
                 </span>
                 <span className="text-xs text-[#B8B8B8]">({activePrompt.hint})</span>
               </div>
-              <span className="font-hafferMono text-[11px] text-[#A1FF62]">
+              <span className="font-hafferMono text-[0.6875rem] text-[#A1FF62]">
                 ✓ Validated & Ready
               </span>
             </div>
