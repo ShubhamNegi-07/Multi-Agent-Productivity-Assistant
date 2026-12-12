@@ -12,7 +12,7 @@ interface LandingPageProps {
 
 export function LandingPage({ onLaunchApp }: LandingPageProps) {
   return (
-    <div className="landing-bg min-h-screen">
+    <div className="landing-bg min-h-dvh overflow-x-hidden">
       <Navbar onLaunchApp={onLaunchApp} />
       <Hero onLaunchApp={onLaunchApp} />
       <PromptStrip />
