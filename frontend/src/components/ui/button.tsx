@@ -20,8 +20,8 @@ export function Button({
     ghost: "hover:bg-muted",
   };
   const sizes: Record<ButtonSize, string> = {
-    default: "h-10 px-4 py-2",
-    icon: "size-10",
+    default: "min-h-11 min-w-11 px-4 py-2",
+    icon: "size-11 min-w-11",
   };
   return (
     <button
