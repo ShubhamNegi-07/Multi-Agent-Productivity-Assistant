@@ -90,8 +90,8 @@ export function AppSidebar({
   return (
     <aside
       className={[
-        "flex h-screen min-h-0 shrink-0 flex-col border-r border-[#312E2E] bg-[#151313] text-[#F4F4F4] transition-[width] duration-200 ease-in-out",
-        isCollapsed ? "w-16 items-center px-0" : "w-[264px] px-3",
+        "flex h-dvh min-h-0 shrink-0 flex-col border-r border-[#312E2E] bg-[#151313] pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] text-[#F4F4F4] transition-[width] duration-200 ease-in-out",
+        isCollapsed ? "w-16 items-center px-0" : "w-72 px-3",
       ].join(" ")}
     >
       <div className="flex min-h-0 w-full flex-1 flex-col overflow-hidden">
@@ -106,14 +106,14 @@ export function AppSidebar({
             {!isCollapsed && (
               <div>
                 <p className="font-hafferVf text-sm font-bold tracking-tight text-[#F4F4F4]">OmniDesk</p>
-                <p className="font-hafferMono text-[10px] uppercase text-[#817F7F]">8 AI Specialists</p>
+                <p className="font-hafferMono text-[0.625rem] uppercase text-[#817F7F]">8 AI Specialists</p>
               </div>
             )}
           </div>
           {!isCollapsed && (
             <button
               aria-label="Collapse sidebar"
-              className="ml-auto hidden size-7 shrink-0 items-center justify-center rounded-lg text-[#817F7F] transition-colors hover:bg-[#201D1D] hover:text-[#F4F4F4] md:inline-flex"
+              className="ml-auto hidden size-11 min-w-11 shrink-0 items-center justify-center rounded-lg text-[#817F7F] transition-colors hover:bg-[#201D1D] hover:text-[#F4F4F4] lg:inline-flex"
               onClick={onToggleCollapsed}
               title="Collapse sidebar"
               type="button"
@@ -126,7 +126,7 @@ export function AppSidebar({
         <div className="flex w-full flex-col gap-2.5 px-1 pb-1 pt-2.5">
           {onBackToLanding && !isCollapsed && (
             <button
-              className="flex h-9 items-center gap-2 rounded-xl border border-[#312E2E] bg-[#201D1D] px-3.5 text-xs font-medium text-[#B8B8B8] transition-all hover:border-[#6840FF] hover:text-[#F4F4F4]"
+              className="flex min-h-11 items-center gap-2 rounded-xl border border-[#312E2E] bg-[#201D1D] px-3.5 text-xs font-medium text-[#B8B8B8] transition-all hover:border-[#6840FF] hover:text-[#F4F4F4]"
               onClick={onBackToLanding}
               type="button"
             >
@@ -137,10 +137,10 @@ export function AppSidebar({
 
           <button
             className={[
-              "flex h-9 items-center gap-2 rounded-xl text-xs font-semibold transition-all duration-200",
+              "flex min-h-11 items-center gap-2 rounded-xl text-xs font-semibold transition-all duration-200",
               activeTheme.badge,
               activeTheme.hover,
-              isCollapsed ? "mx-auto size-9 justify-center" : "px-3.5",
+              isCollapsed ? "mx-auto size-11 min-w-11 justify-center" : "px-3.5",
             ].join(" ")}
             disabled={isActiveDeskLoading}
             onClick={onNewChat}
@@ -152,7 +152,7 @@ export function AppSidebar({
           </button>
 
           {!isCollapsed && (
-            <label className="flex h-9 items-center gap-2 rounded-xl border border-[#312E2E] bg-[#201D1D] px-3.5 text-[#817F7F] focus-within:border-[#6840FF]">
+            <label className="flex min-h-11 items-center gap-2 rounded-xl border border-[#312E2E] bg-[#201D1D] px-3.5 text-[#817F7F] focus-within:border-[#6840FF]">
               <Search className="size-3 shrink-0" aria-hidden="true" />
               <input
                 aria-label="Search 8 desks"
@@ -164,7 +164,7 @@ export function AppSidebar({
               {query && (
                 <button
                   aria-label="Clear filter"
-                  className="inline-flex size-4 shrink-0 items-center justify-center rounded text-[#817F7F] hover:text-[#F4F4F4]"
+                  className="inline-flex size-11 min-w-11 shrink-0 items-center justify-center rounded text-[#817F7F] hover:text-[#F4F4F4]"
                   onClick={() => setQuery("")}
                   type="button"
                 >
@@ -177,7 +177,7 @@ export function AppSidebar({
 
         <div className="scrollbar-hidden mt-4 flex min-h-0 flex-1 flex-col justify-between overflow-y-auto py-2">
           {!isCollapsed && (
-            <h2 className="mb-2 px-3 text-[10px] font-semibold tracking-wider text-zinc-500 uppercase">
+            <h2 className="mb-2 px-3 text-[0.625rem] font-semibold tracking-wider text-zinc-500 uppercase">
               SPECIALIST DESKS
             </h2>
           )}
@@ -193,7 +193,7 @@ export function AppSidebar({
                   <div className="m-1 rounded-lg border border-[#F84131]/30 bg-[#F84131]/10 p-2.5">
                     <p className="text-xs text-[#F84131]">{error}</p>
                     <button
-                      className="mt-2 inline-flex items-center gap-1.5 text-[11px] font-medium text-[#F4F4F4] hover:text-[#A1FF62]"
+                      className="mt-2 inline-flex min-h-11 items-center gap-1.5 text-[0.6875rem] font-medium text-[#F4F4F4] hover:text-[#A1FF62]"
                       onClick={() => setRetryKey((current) => current + 1)}
                       type="button"
                     >
@@ -207,7 +207,7 @@ export function AppSidebar({
                   const workspaceButton = (
                     <button
                       className={[
-                        "group flex h-10 max-h-[52px] min-h-10 w-full flex-1 items-center justify-between gap-3 rounded-xl px-3 text-left font-sans text-[15px] leading-none tracking-tight transition-all duration-150",
+                        "group flex min-h-11 w-full flex-1 items-center justify-between gap-3 rounded-xl px-3 text-left font-sans text-[0.9375rem] leading-none tracking-tight transition-all duration-150",
                         isCollapsed ? "justify-center px-0" : "",
                         isActive
                           ? `${theme.activeRow} ${theme.hover} font-semibold`
@@ -251,7 +251,7 @@ export function AppSidebar({
       </div>
       <div
         className={[
-          "mt-auto flex w-full items-center border-t border-white/10 px-3 pt-3 pb-3 text-[11px] text-zinc-500",
+          "mt-auto flex w-full items-center border-t border-white/10 px-3 pt-3 pb-3 text-[0.6875rem] text-zinc-500",
           isCollapsed ? "justify-center px-0" : "gap-2",
         ].join(" ")}
         title="8 Desks Online"
