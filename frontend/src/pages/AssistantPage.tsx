@@ -56,6 +56,13 @@ function isDisplayMessage(value: unknown): value is DisplayMessage {
     (message.role === "user" || message.role === "assistant") &&
     typeof message.content === "string" &&
     (message.agent === undefined || typeof message.agent === "string") &&
+    (message.toolsUsed === undefined ||
+      (Array.isArray(message.toolsUsed) &&
+        message.toolsUsed.length <= 32 &&
+        message.toolsUsed.every(
+          (toolName) =>
+            typeof toolName === "string" && toolName.length <= 100,
+        ))) &&
     (message.elapsedMs === undefined ||
       (typeof message.elapsedMs === "number" &&
         Number.isFinite(message.elapsedMs) &&
@@ -224,6 +231,7 @@ export function AssistantPage({ onBackToLanding }: AssistantPageProps) {
         role: "assistant",
         agent: response.agent.name,
         content: response.message,
+        toolsUsed: response.tools_used,
         elapsedMs:
           response.elapsed_ms || Math.round(performance.now() - startedAt),
       };
