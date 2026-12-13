@@ -20,6 +20,9 @@ langchain-google-genai>=4.5.4,<5
 # the hood, so this must be present even though nothing imports it directly.
 langgraph>=1.1,<2
 
+# Live web search for all specialist agents
+ddgs>=9.0,<10
+
 # FastAPI backend
 fastapi>=0.115,<1
 uvicorn[standard]>=0.34,<1
