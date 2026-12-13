@@ -1,11 +1,10 @@
 """
 utils/llm.py
 ------------
-Centralized LLM initialization for the Multi-Agent Assistant.
-Loads the Gemini model once and returns it to any agent that needs it.
+Centralized Gemini configuration for the Multi-Agent Assistant.
 """
 
-from backend.config import get_gemini_api_key
+from backend.config import get_gemini_api_key, get_gemini_model
 from langchain_google_genai import ChatGoogleGenerativeAI
 
 
@@ -24,7 +23,13 @@ def get_gemini() -> ChatGoogleGenerativeAI:
         )
     if any(
         placeholder in api_key.lower()
-        for placeholder in ("your_actual_key", "your_api_key", "replace_me", "placeholder")
+        for placeholder in (
+            "your_actual_key",
+            "your_api_key",
+            "your_gemini_key_here",
+            "replace_me",
+            "placeholder",
+        )
     ):
         raise EnvironmentError(
             "Gemini API key is still an example placeholder. Replace GEMINI_API_KEY "
@@ -32,7 +37,9 @@ def get_gemini() -> ChatGoogleGenerativeAI:
         )
 
     return ChatGoogleGenerativeAI(
-        model="gemini-3.5-flash-lite",
+        model=get_gemini_model(),
         api_key=api_key,
+        temperature=0.2,
+        request_timeout=25.0,
         convert_system_message_to_human=True,
     )
