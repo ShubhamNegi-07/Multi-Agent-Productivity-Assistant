@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 import { Check, Clipboard, Zap } from "lucide-react";
+import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm";
 
 import type { Agent, ChatMessage } from "@/lib/api";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
@@ -10,8 +12,62 @@ import { AgentIcon, getDeskTheme } from "@/components/assistant/agent-icon";
 
 export interface DisplayMessage extends ChatMessage {
   id: string;
+  toolsUsed?: string[];
   elapsedMs?: number;
   isError?: boolean;
+}
+
+const TOOL_LABELS: Record<string, string> = {
+  search_web: "Live Web Search",
+  search_reference_material: "Wikipedia References",
+  calculate_emi: "EMI Calculator",
+  simple_interest: "Simple Interest Calculator",
+  compound_interest: "Compound Interest Calculator",
+  monthly_budget_split: "Budget Calculator",
+  convert_currency: "Currency Rates",
+  get_current_weather: "OpenWeatherMap",
+  get_weather_forecast: "Weather Forecast",
+  estimate_trip_budget: "Trip Budget Calculator",
+  suggest_transport: "Transport Planner",
+  travel_checklist: "Travel Checklist",
+  best_time_to_visit: "Travel Season Guide",
+  create_todo_list: "To-do Planner",
+  generate_meeting_agenda: "Agenda Builder",
+  draft_email: "Email Draft Tool",
+  study_plan: "Study Planner",
+  skill_gap_analysis: "Skills Analysis",
+  draft_outreach: "Outreach Draft Tool",
+  resume_checklist: "Resume Checklist",
+  bmi_report: "BMI Calculator",
+  calorie_targets: "Calorie Estimate",
+  workout_split: "Workout Planner",
+  hydration_and_sleep: "Hydration and Sleep Guide",
+  scale_recipe: "Recipe Scaler",
+  convert_kitchen_measure: "Kitchen Converter",
+  meal_ideas_from_ingredients: "Meal Planner",
+  cooking_times: "Cooking Guide",
+  shopping_list: "Shopping List",
+  grade_needed: "Grade Calculator",
+  pomodoro_plan: "Focus Planner",
+  flashcards_from_notes: "Flashcard Tool",
+  spaced_repetition_schedule: "Review Scheduler",
+  exam_revision_plan: "Exam Planner",
+};
+
+function safeUrlTransform(url: string): string {
+  try {
+    const parsed = new URL(url, window.location.href);
+    if (parsed.protocol === "http:" || parsed.protocol === "https:") {
+      return parsed.href;
+    }
+  } catch {
+    return "";
+  }
+  return "";
+}
+
+function getToolLabel(toolName: string): string {
+  return TOOL_LABELS[toolName] ?? toolName.replace(/_/g, " ");
 }
 
 interface MessageListProps {
@@ -101,6 +157,23 @@ function AgentMessage({
             </span>
           )}
 
+          {message.toolsUsed && message.toolsUsed.length > 0 && (
+            <div
+              aria-label="Tools and sources used"
+              className="flex basis-full flex-wrap gap-1.5 pt-1"
+            >
+              {message.toolsUsed.map((toolName) => (
+                <span
+                  className="inline-flex items-center rounded-full border border-[#312E2E] bg-[#151313] px-2 py-1 text-[0.625rem] text-[#B8B8B8]"
+                  key={toolName}
+                  title={toolName}
+                >
+                  {getToolLabel(toolName)}
+                </span>
+              ))}
+            </div>
+          )}
+
           <Button
             aria-label={copied ? "Copied response" : "Copy response"}
             className="size-11 min-w-11 text-[#817F7F] opacity-100 transition-opacity duration-150 hover:text-[#F4F4F4] sm:opacity-0 sm:group-hover:opacity-100"
@@ -116,14 +189,35 @@ function AgentMessage({
           </Button>
         </div>
         <div className="mt-2 max-w-[92%] break-words rounded-xl border border-[#312E2E] bg-[#201D1D] p-4 sm:max-w-[82%] lg:max-w-3xl">
-          <p
-            className={[
-              "break-words [overflow-wrap:anywhere] whitespace-pre-wrap text-sm leading-7 text-[#F4F4F4]/90",
-              message.isError ? "text-[#F84131]" : "",
-            ].join(" ")}
-          >
-            {message.content}
-          </p>
+          {message.isError ? (
+            <p className="break-words [overflow-wrap:anywhere] whitespace-pre-wrap text-sm leading-7 text-[#F84131]">
+              {message.content}
+            </p>
+          ) : (
+            <div className="markdown-content break-words [overflow-wrap:anywhere] text-sm leading-7 text-[#F4F4F4]/90">
+              <ReactMarkdown
+                remarkPlugins={[remarkGfm]}
+                urlTransform={safeUrlTransform}
+                components={{
+                  a: ({ href, children }) => {
+                    if (!href) return <span>{children}</span>;
+                    return (
+                      <a
+                        href={href}
+                        rel="noopener noreferrer"
+                        target="_blank"
+                      >
+                        {children}
+                      </a>
+                    );
+                  },
+                  img: ({ alt }) => <span>{alt ?? ""}</span>,
+                }}
+              >
+                {message.content}
+              </ReactMarkdown>
+            </div>
+          )}
         </div>
       </div>
     </div>
