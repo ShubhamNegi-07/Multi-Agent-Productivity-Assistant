@@ -8,7 +8,12 @@ from backend.tools.finance_tool import (
     simple_interest,
 )
 from backend.tools.currency_tool import convert_currency
-from backend.utils.agent_runtime import run_agent
+from backend.tools.web_search_tool import search_web
+from backend.utils.agent_runtime import (
+    AgentRunResult,
+    build_runtime_system_prompt,
+    run_agent,
+)
 from backend.utils.llm import get_gemini
 
 
@@ -21,7 +26,7 @@ live transaction quote.
 """
 
 
-def get_finance_agent():
+def get_finance_agent(current_date: str | None = None):
     return create_agent(
         model=get_gemini(),
         tools=[
@@ -31,10 +36,11 @@ def get_finance_agent():
             monthly_budget_split,
             explain_finance_term,
             convert_currency,
+            search_web,
         ],
-        system_prompt=SYSTEM_PROMPT,
+        system_prompt=build_runtime_system_prompt(SYSTEM_PROMPT, current_date),
     )
 
 
-def run_finance_agent(query: str) -> str:
+def run_finance_agent(query: str) -> AgentRunResult:
     return run_agent(get_finance_agent, query, "Finance Agent")
