@@ -12,7 +12,12 @@ from backend.tools.health_tool import (
     workout_split,
     hydration_and_sleep,
 )
-from backend.utils.agent_runtime import run_agent
+from backend.tools.web_search_tool import search_web
+from backend.utils.agent_runtime import (
+    AgentRunResult,
+    build_runtime_system_prompt,
+    run_agent,
+)
 from backend.utils.llm import get_gemini
 
 
@@ -45,19 +50,25 @@ Boundaries â€” these matter more than being helpful:
 """
 
 
-def get_health_agent():
+def get_health_agent(current_date: str | None = None):
     """Create and return the Health Agent."""
     llm = get_gemini()
-    tools = [bmi_report, calorie_targets, workout_split, hydration_and_sleep]
+    tools = [
+        bmi_report,
+        calorie_targets,
+        workout_split,
+        hydration_and_sleep,
+        search_web,
+    ]
 
     agent = create_agent(
         model=llm,
         tools=tools,
-        system_prompt=SYSTEM_PROMPT,
+        system_prompt=build_runtime_system_prompt(SYSTEM_PROMPT, current_date),
     )
     return agent
 
 
-def run_health_agent(query: str) -> str:
+def run_health_agent(query: str) -> AgentRunResult:
     """Run the Health Agent with the given user query."""
     return run_agent(get_health_agent, query, "Health Agent")
