@@ -48,6 +48,8 @@ export interface ChatResponse {
 
   message: string;
 
+  tools_used: string[];
+
   elapsed_ms: number;
 
 }
@@ -117,7 +119,12 @@ function isChatResponse(value: unknown): value is ChatResponse {
   return (
     isAgent(response.agent) &&
     typeof response.message === "string" &&
-    response.message.length <= 4000 &&
+    response.message.length <= 12000 &&
+    Array.isArray(response.tools_used) &&
+    response.tools_used.length <= 32 &&
+    response.tools_used.every(
+      (toolName) => typeof toolName === "string" && toolName.length <= 100,
+    ) &&
     typeof response.elapsed_ms === "number" &&
     Number.isFinite(response.elapsed_ms) &&
     response.elapsed_ms >= 0
