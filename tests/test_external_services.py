@@ -3,7 +3,16 @@ from unittest.mock import Mock, patch
 
 import requests
 
-from backend.agents import career_agent, finance_agent, study_agent, travel_agent
+from backend.agents import (
+    career_agent,
+    finance_agent,
+    health_agent,
+    productivity_agent,
+    recipe_agent,
+    study_agent,
+    travel_agent,
+    weather_agent,
+)
 from backend.services.exchange_rates import get_exchange_rate
 from backend.services.reference_search import search_reference_articles
 from backend.tools.currency_tool import convert_currency
@@ -110,7 +119,35 @@ class ReferenceSearchTests(unittest.TestCase):
 
 
 class AgentIntegrationTests(unittest.TestCase):
-    def test_shared_provider_tools_are_registered_with_relevant_agents(self):
+    def test_web_search_is_registered_with_all_agents(self):
+        integrations = (
+            (weather_agent, weather_agent.get_weather_agent),
+            (travel_agent, travel_agent.get_travel_agent),
+            (finance_agent, finance_agent.get_finance_agent),
+            (productivity_agent, productivity_agent.get_productivity_agent),
+            (career_agent, career_agent.get_career_agent),
+            (health_agent, health_agent.get_health_agent),
+            (recipe_agent, recipe_agent.get_recipe_agent),
+            (study_agent, study_agent.get_study_agent),
+        )
+
+        for module, factory in integrations:
+            with (
+                self.subTest(agent=module.__name__),
+                patch.object(module, "get_gemini", return_value=Mock()),
+                patch.object(module, "create_agent") as create_agent,
+            ):
+                factory("2026-12-12")
+                registered = {
+                    tool.name for tool in create_agent.call_args.kwargs["tools"]
+                }
+                prompt = create_agent.call_args.kwargs["system_prompt"]
+
+                self.assertIn("search_web", registered)
+                self.assertIn("Current date (UTC): 2026-12-12", prompt)
+                self.assertIn("do not refuse", prompt)
+
+    def test_specialist_tools_remain_registered(self):
         integrations = (
             (finance_agent, finance_agent.get_finance_agent, {"convert_currency"}),
             (
