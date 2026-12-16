@@ -38,6 +38,8 @@ validation, planning, and external data access.
 ## 🚀 Features
 
 - **Eight specialist agents** with isolated prompts and domain tools.
+- **Live web search on every desk**, with dated runtime context and attributed
+  sources for current or uncertain facts.
 - **FastAPI orchestration API** with typed Pydantic request and response models.
 - **React/Vite OmniDesk** with responsive navigation, transcript, composer,
   memory toggle, prompt suggestions, and copy actions.
@@ -49,6 +51,7 @@ validation, planning, and external data access.
   and quick-prompt cards that move from one to two to three columns.
 - **Tailwind and shadcn-style design system** using a slate/indigo palette.
 - **Conversation history support** with bounded context passed to agents.
+- **Safe Markdown responses** with visible tool and source badges.
 - **Explicit error handling** that surfaces actionable failures instead of
   silent success-shaped fallbacks.
 - **Regression coverage** for rendering safety and tool input validation.
@@ -112,9 +115,12 @@ The application is split into two independently runnable services:
    specialist.
 2. A user message and optional bounded history are sent to `POST /api/chat`.
 3. FastAPI validates the payload and selects the requested specialist.
-4. The agent invokes domain tools as needed and uses Gemini for response
-   composition. Weather tools may call OpenWeatherMap.
-5. The API returns the specialist metadata, response text, and elapsed time.
+4. The agent uses deterministic tools for calculations and current data, and
+   can search the live web for current or uncertain facts. Search snippets are
+   treated as untrusted source material; Gemini composes the response with the
+   current UTC date in its runtime system context.
+5. The API returns the specialist metadata, response text, tools used, and
+   elapsed time.
 6. The frontend renders the response and retains non-error messages for the
    next request when memory is enabled.
 
@@ -144,7 +150,7 @@ Example request:
 | API | FastAPI, Uvicorn, Pydantic | HTTP boundary and validation |
 | Agents | LangChain 1.x, LangGraph 1.x | Tool calling and orchestration |
 | Model | Gemini via `langchain-google-genai` | Reasoning and response generation |
-| Data tools | Requests, OpenWeatherMap, Frankfurter, Wikimedia | Weather, exchange rates, and linked reference search |
+| Data tools | Requests, OpenWeatherMap, Frankfurter, Wikimedia, DDGS | Weather, exchange rates, references, and live web search |
 | UI | React 18, TypeScript, Vite | Client application |
 | Design | Tailwind CSS 3, Radix, Lucide | Styling and interaction primitives |
 
@@ -174,7 +180,9 @@ Multi-Agent-Productivity-Assistant/
 ├── backend/
 │   ├── agents/              # Eight specialist agent definitions
 │   ├── tools/               # Domain-specific deterministic tools
+│   │   └── web_search_tool.py
 │   ├── services/            # Shared external provider integrations
+│   │   └── web_search.py
 │   ├── utils/
 │   │   ├── agent_runtime.py # Shared invocation and error translation
 │   │   └── llm.py           # Gemini initialization
@@ -224,11 +232,13 @@ Copy-Item .env.example .env
 Set the values in the root `.env` file:
 
 ```dotenv
+GEMINI_MODEL="gemini-2.5-flash"
 GEMINI_API_KEY="your_gemini_api_key"
 OPENWEATHER_API_KEY="your_openweathermap_key"
 ```
 
-`GEMINI_API_KEY` powers reasoning for every specialist. `OPENWEATHER_API_KEY`
+`GEMINI_MODEL` defaults to `gemini-2.5-flash`. `GEMINI_API_KEY` powers
+reasoning for every specialist. `OPENWEATHER_API_KEY`
 is used by the Weather and Travel agents for current conditions and forecasts;
 other agents do not require it. Never commit `.env`; it is excluded by the
 root `.gitignore`.
