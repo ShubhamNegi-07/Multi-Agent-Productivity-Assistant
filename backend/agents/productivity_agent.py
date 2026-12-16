@@ -11,7 +11,12 @@ from backend.tools.productivity_tool import (
     draft_email,
     study_plan,
 )
-from backend.utils.agent_runtime import run_agent
+from backend.tools.web_search_tool import search_web
+from backend.utils.agent_runtime import (
+    AgentRunResult,
+    build_runtime_system_prompt,
+    run_agent,
+)
 from backend.utils.llm import get_gemini
 
 
@@ -32,19 +37,25 @@ Guidelines:
 """
 
 
-def get_productivity_agent():
+def get_productivity_agent(current_date: str | None = None):
     """Create and return the Productivity Agent."""
     llm = get_gemini()
-    tools = [create_todo_list, generate_meeting_agenda, draft_email, study_plan]
+    tools = [
+        create_todo_list,
+        generate_meeting_agenda,
+        draft_email,
+        study_plan,
+        search_web,
+    ]
 
     agent = create_agent(
         model=llm,
         tools=tools,
-        system_prompt=SYSTEM_PROMPT
+        system_prompt=build_runtime_system_prompt(SYSTEM_PROMPT, current_date),
     )
     return agent
 
 
-def run_productivity_agent(query: str) -> str:
+def run_productivity_agent(query: str) -> AgentRunResult:
     """Run the Productivity Agent with the given user query."""
     return run_agent(get_productivity_agent, query, "Productivity Agent")
