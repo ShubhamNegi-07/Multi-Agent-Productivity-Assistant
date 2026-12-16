@@ -13,7 +13,12 @@ from backend.tools.travel_tool import (
 )
 from backend.tools.currency_tool import convert_currency
 from backend.tools.weather_tool import get_current_weather, get_weather_forecast
-from backend.utils.agent_runtime import run_agent
+from backend.tools.web_search_tool import search_web
+from backend.utils.agent_runtime import (
+    AgentRunResult,
+    build_runtime_system_prompt,
+    run_agent,
+)
 from backend.utils.llm import get_gemini
 
 
@@ -39,7 +44,7 @@ Guidelines:
 """
 
 
-def get_travel_agent():
+def get_travel_agent(current_date: str | None = None):
     """Create and return the Travel Agent."""
     llm = get_gemini()
     tools = [
@@ -50,16 +55,17 @@ def get_travel_agent():
         convert_currency,
         get_current_weather,
         get_weather_forecast,
+        search_web,
     ]
 
     agent = create_agent(
         model=llm,
         tools=tools,
-        system_prompt=SYSTEM_PROMPT,
+        system_prompt=build_runtime_system_prompt(SYSTEM_PROMPT, current_date),
     )
     return agent
 
 
-def run_travel_agent(query: str) -> str:
+def run_travel_agent(query: str) -> AgentRunResult:
     """Run the Travel Agent with the given user query."""
     return run_agent(get_travel_agent, query, "Travel Agent")
