@@ -13,16 +13,16 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from backend.config import load_environment
-from backend.utils.agent_runtime import describe_error
+from backend.utils.agent_runtime import AgentRunResult, describe_error
 
 load_environment()
 
 MEMORY_TURNS = 6
 MEMORY_CHARS = 700
-MAX_RESPONSE_CHARS = 4_000
+MAX_RESPONSE_CHARS = 12_000
 RATE_LIMIT_WINDOW_SECONDS = 60
 RATE_LIMIT_REQUESTS = 30
-AgentRunner = Callable[[str], str]
+AgentRunner = Callable[[str], AgentRunResult]
 logger = logging.getLogger(__name__)
 rate_limit_lock = Lock()
 rate_limit_buckets: dict[str, deque[float]] = {}
@@ -78,6 +78,7 @@ class AgentSummary(BaseModel):
 class ChatResponse(BaseModel):
     agent: AgentSummary
     message: str = Field(max_length=MAX_RESPONSE_CHARS)
+    tools_used: list[str] = Field(default_factory=list, max_length=32)
     elapsed_ms: int
 
 
@@ -155,7 +156,7 @@ def chat(request: ChatRequest) -> ChatResponse:
     started = time.perf_counter()
     try:
         runner = load_agent(request.agent_id)
-        response = runner(build_prompt(request))
+        result = runner(build_prompt(request))
     except EnvironmentError as exc:
         logger.exception("Agent configuration unavailable")
         raise HTTPException(
@@ -174,9 +175,10 @@ def chat(request: ChatRequest) -> ChatResponse:
             status_code=500,
             detail="An unexpected assistant error occurred. Check the backend logs for details.",
         ) from exc
-    response = response[:MAX_RESPONSE_CHARS]
+    response = result.message[:MAX_RESPONSE_CHARS]
     return ChatResponse(
         agent=AgentSummary(**agent),
         message=response,
+        tools_used=result.tools_used,
         elapsed_ms=round((time.perf_counter() - started) * 1000),
     )
