@@ -6,7 +6,12 @@ Weather Agent â€” uses real-time OpenWeatherMap data via LangChain tools.
 
 from langchain.agents import create_agent
 from backend.tools.weather_tool import get_current_weather, get_weather_forecast
-from backend.utils.agent_runtime import run_agent
+from backend.tools.web_search_tool import search_web
+from backend.utils.agent_runtime import (
+    AgentRunResult,
+    build_runtime_system_prompt,
+    run_agent,
+)
 from backend.utils.llm import get_gemini
 
 
@@ -22,19 +27,19 @@ Guidelines:
 """
 
 
-def get_weather_agent():
+def get_weather_agent(current_date: str | None = None):
     """Create and return Weather Agent."""
     llm = get_gemini()
-    tools = [get_current_weather, get_weather_forecast]
+    tools = [get_current_weather, get_weather_forecast, search_web]
 
     agent = create_agent(
         model=llm,
         tools=tools,
-        system_prompt=SYSTEM_PROMPT
+        system_prompt=build_runtime_system_prompt(SYSTEM_PROMPT, current_date),
     )
     return agent
 
 
-def run_weather_agent(query: str) -> str:
+def run_weather_agent(query: str) -> AgentRunResult:
     """Run Weather Agent."""
     return run_agent(get_weather_agent, query, "Weather Agent")
