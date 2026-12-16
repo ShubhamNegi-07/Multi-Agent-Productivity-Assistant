@@ -5,12 +5,16 @@ from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
 from fastapi import HTTPException
+from langchain_core.messages import AIMessage, ToolMessage
 
 from backend import config
 from backend.main import ChatRequest, chat
 from backend.utils.agent_runtime import (
+    AgentRunResult,
+    build_runtime_system_prompt,
     describe_error,
     extract_text,
+    extract_tools_used,
     run_agent,
 )
 from backend.utils.llm import get_gemini
@@ -19,12 +23,30 @@ from backend.utils.llm import get_gemini
 class GeminiConfigurationTests(unittest.TestCase):
     @patch("backend.utils.llm.ChatGoogleGenerativeAI")
     def test_gemini_api_key_is_passed_to_supported_model(self, create_model):
-        with patch.dict(os.environ, {"GEMINI_API_KEY": "test-key"}, clear=True):
+        with (
+            patch.dict(os.environ, {"GEMINI_API_KEY": "test-key"}, clear=True),
+            patch("backend.config.load_environment"),
+        ):
             get_gemini()
 
-        self.assertEqual(create_model.call_args.kwargs["model"], "gemini-3.5-flash-lite")
+        self.assertEqual(create_model.call_args.kwargs["model"], "gemini-2.5-flash")
         self.assertEqual(create_model.call_args.kwargs["api_key"], "test-key")
-        self.assertNotIn("temperature", create_model.call_args.kwargs)
+        self.assertEqual(create_model.call_args.kwargs["temperature"], 0.2)
+        self.assertEqual(create_model.call_args.kwargs["request_timeout"], 25.0)
+
+    @patch("backend.utils.llm.ChatGoogleGenerativeAI")
+    def test_gemini_model_can_be_configured(self, create_model):
+        with (
+            patch.dict(
+                os.environ,
+                {"GEMINI_API_KEY": "test-key", "GEMINI_MODEL": "gemini-custom"},
+                clear=True,
+            ),
+            patch("backend.config.load_environment"),
+        ):
+            get_gemini()
+
+        self.assertEqual(create_model.call_args.kwargs["model"], "gemini-custom")
 
     @patch("backend.utils.llm.ChatGoogleGenerativeAI")
     def test_google_api_key_is_supported_as_fallback(self, create_model):
@@ -49,15 +71,17 @@ class GeminiConfigurationTests(unittest.TestCase):
 
     @patch("backend.utils.llm.ChatGoogleGenerativeAI")
     def test_example_api_key_is_rejected_before_provider_request(self, create_model):
-        with patch.dict(
-            os.environ,
-            {"GEMINI_API_KEY": "AIzaSy_YOUR_ACTUAL_KEY_HERE"},
-            clear=True,
-        ):
-            with self.assertRaises(EnvironmentError) as raised:
-                get_gemini()
+        for placeholder in ("AIzaSy_YOUR_ACTUAL_KEY_HERE", "your_gemini_key_here"):
+            with self.subTest(placeholder=placeholder):
+                with patch.dict(
+                    os.environ,
+                    {"GEMINI_API_KEY": placeholder},
+                    clear=True,
+                ):
+                    with self.assertRaises(EnvironmentError) as raised:
+                        get_gemini()
 
-        self.assertIn("example placeholder", str(raised.exception))
+                self.assertIn("example placeholder", str(raised.exception))
         create_model.assert_not_called()
 
     def test_environment_loads_backend_and_root_dotenv_files(self):
@@ -136,8 +160,85 @@ class ChatErrorResponseTests(unittest.TestCase):
             def invoke(self, _):
                 return {"messages": [{"role": "assistant", "content": "Hello!"}]}
 
-        self.assertEqual(run_agent(FakeAgent, "Hi", "Test Agent"), "Hello!")
+        def build_fake_agent(current_date: str):
+            self.assertRegex(current_date, r"^\d{4}-\d{2}-\d{2}$")
+            return FakeAgent()
+
+        result = run_agent(build_fake_agent, "Hi", "Test Agent")
+        self.assertEqual(result.message, "Hello!")
+        self.assertEqual(result.tools_used, [])
         self.assertEqual(extract_text({"messages": [{"content": "Hello!"}]}), "Hello!")
+
+    def test_runtime_prompt_includes_date_and_shared_rules(self):
+        prompt = build_runtime_system_prompt("Desk instructions", "2026-12-12")
+
+        self.assertIn("Current date (UTC): 2026-12-12", prompt)
+        self.assertIn("search_web", prompt)
+        self.assertIn("do not refuse", prompt)
+
+    def test_tool_names_are_unique_and_keep_invocation_order(self):
+        result = {
+            "messages": [
+                {"tool_calls": [{"name": "calculate_emi"}]},
+                {"type": "tool", "name": "calculate_emi"},
+                {"tool_calls": [{"name": "search_web"}]},
+            ]
+        }
+
+        self.assertEqual(
+            extract_tools_used(result),
+            ["calculate_emi", "search_web"],
+        )
+
+    def test_tool_names_are_extracted_from_langchain_messages(self):
+        result = {
+            "messages": [
+                AIMessage(
+                    content="",
+                    tool_calls=[
+                        {
+                            "name": "search_web",
+                            "args": {"query": "topic"},
+                            "id": "call-1",
+                            "type": "tool_call",
+                        }
+                    ],
+                ),
+                ToolMessage(
+                    content="Search result",
+                    name="search_web",
+                    tool_call_id="call-1",
+                ),
+            ]
+        }
+
+        self.assertEqual(extract_tools_used(result), ["search_web"])
+
+    def test_chat_response_contains_tools_used(self):
+        def runner(prompt: str) -> AgentRunResult:
+            self.assertEqual(prompt, "Calculate this.")
+            return AgentRunResult(
+                message="Here is the calculation.",
+                tools_used=["calculate_emi", "search_web"],
+            )
+
+        with patch("backend.main.load_agent", return_value=runner):
+            response = chat(ChatRequest(agent_id="finance", message="Calculate this."))
+
+        self.assertEqual(
+            response.tools_used,
+            ["calculate_emi", "search_web"],
+        )
+
+    def test_chat_response_is_capped_at_twelve_thousand_characters(self):
+        def runner(prompt: str) -> AgentRunResult:
+            self.assertEqual(prompt, "Long answer.")
+            return AgentRunResult("x" * 13_000, [])
+
+        with patch("backend.main.load_agent", return_value=runner):
+            response = chat(ChatRequest(agent_id="finance", message="Long answer."))
+
+        self.assertEqual(len(response.message), 12_000)
 
 
 if __name__ == "__main__":
