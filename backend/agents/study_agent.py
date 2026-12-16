@@ -14,7 +14,12 @@ from backend.tools.study_tool import (
     flashcards_from_notes,
 )
 from backend.tools.reference_search_tool import search_reference_material
-from backend.utils.agent_runtime import run_agent
+from backend.tools.web_search_tool import search_web
+from backend.utils.agent_runtime import (
+    AgentRunResult,
+    build_runtime_system_prompt,
+    run_agent,
+)
 from backend.utils.llm import get_gemini
 
 
@@ -56,7 +61,7 @@ Boundaries:
 """
 
 
-def get_study_agent():
+def get_study_agent(current_date: str | None = None):
     """Create and return the Study Agent."""
     llm = get_gemini()
     tools = [
@@ -66,16 +71,17 @@ def get_study_agent():
         pomodoro_plan,
         flashcards_from_notes,
         search_reference_material,
+        search_web,
     ]
 
     agent = create_agent(
         model=llm,
         tools=tools,
-        system_prompt=SYSTEM_PROMPT,
+        system_prompt=build_runtime_system_prompt(SYSTEM_PROMPT, current_date),
     )
     return agent
 
 
-def run_study_agent(query: str) -> str:
+def run_study_agent(query: str) -> AgentRunResult:
     """Run the Study Agent with the given user query."""
     return run_agent(get_study_agent, query, "Study Agent")
