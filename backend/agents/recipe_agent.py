@@ -7,7 +7,12 @@ from backend.tools.recipe_tool import (
     scale_recipe,
     shopping_list,
 )
-from backend.utils.agent_runtime import run_agent
+from backend.tools.web_search_tool import search_web
+from backend.utils.agent_runtime import (
+    AgentRunResult,
+    build_runtime_system_prompt,
+    run_agent,
+)
 from backend.utils.llm import get_gemini
 
 
@@ -18,7 +23,7 @@ ingredients or serving information rather than inventing quantities.
 """
 
 
-def get_recipe_agent():
+def get_recipe_agent(current_date: str | None = None):
     return create_agent(
         model=get_gemini(),
         tools=[
@@ -27,10 +32,11 @@ def get_recipe_agent():
             meal_ideas_from_ingredients,
             cooking_times,
             shopping_list,
+            search_web,
         ],
-        system_prompt=SYSTEM_PROMPT,
+        system_prompt=build_runtime_system_prompt(SYSTEM_PROMPT, current_date),
     )
 
 
-def run_recipe_agent(query: str) -> str:
+def run_recipe_agent(query: str) -> AgentRunResult:
     return run_agent(get_recipe_agent, query, "Recipe Agent")
