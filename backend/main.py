@@ -113,7 +113,11 @@ def build_prompt(request: ChatRequest) -> str:
 app = FastAPI(title="OmniDesk API")
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:3000", "http://localhost:5173"],
+    allow_origins=[
+        "http://localhost:3000",
+        "http://localhost:5173",
+        "https://omnidesk-agents.vercel.app",
+    ],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
