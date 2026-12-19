@@ -85,8 +85,6 @@ export function AppSidebar({
       ),
     [agents, query],
   );
-  const activeTheme = getDeskTheme(activeAgentId);
-
   return (
     <aside
       className={[
@@ -125,7 +123,7 @@ export function AppSidebar({
         <div className="flex w-full flex-col gap-2.5 px-1 pb-1 pt-2.5">
           {onBackToLanding && !isCollapsed && (
             <button
-              className="flex min-h-11 items-center gap-2 rounded-xl border border-[#d6d8e8] bg-white px-3.5 text-xs font-medium text-[#494558] transition-all hover:border-[#6840FF] hover:text-[#232037]"
+              className="shader-action-button flex min-h-11 w-full items-center gap-2 rounded-full px-3.5 text-xs font-semibold transition-all"
               onClick={onBackToLanding}
               type="button"
             >
@@ -136,10 +134,10 @@ export function AppSidebar({
 
           <button
             className={[
-              "flex min-h-11 items-center gap-2 rounded-xl text-xs font-semibold transition-all duration-200",
-              activeTheme.badge,
-              activeTheme.hover,
-              isCollapsed ? "mx-auto size-11 min-w-11 justify-center" : "px-3.5",
+              "shader-action-button flex min-h-11 items-center gap-2 rounded-full text-xs font-semibold transition-all duration-200",
+              isCollapsed
+                ? "mx-auto size-11 min-w-11 justify-center px-0"
+                : "w-full px-3.5",
             ].join(" ")}
             disabled={isActiveDeskLoading}
             onClick={onNewChat}
