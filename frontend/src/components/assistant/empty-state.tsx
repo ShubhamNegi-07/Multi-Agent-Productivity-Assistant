@@ -1,14 +1,6 @@
-import {
-  ArrowUpRight,
-  Compass,
-  Layers3,
-  Sparkle,
-  Target,
-  Zap,
-} from "lucide-react";
-
+import { ArrowUpRight } from "lucide-react";
 import type { Agent } from "@/lib/api";
-import { AgentIcon, getDeskTheme } from "@/components/assistant/agent-icon";
+import { AgentIcon } from "@/components/assistant/agent-icon";
 
 interface EmptyStateProps {
   agent: Agent;
@@ -100,7 +92,7 @@ const deskCopy: Record<string, {
     ],
   },
   career: {
-    intro: "Audit engineering skills, generate recruiter outreach messages, and check resume standards.",
+    intro: "Compare your skills with a role, tailor your resume, or draft a message to a recruiter.",
     prompts: [
       {
         label: "Full-Stack React/Node skill audit",
@@ -186,7 +178,7 @@ export function EmptyState({
   onPromptSelect,
 }: EmptyStateProps) {
   const copy = deskCopy[agent.id] ?? {
-    intro: `${agent.tagline} Submit a question or select an action below to execute verified tools.`,
+    intro: agent.tagline,
     prompts: [
       {
         label: "Describe your goal",
@@ -205,97 +197,30 @@ export function EmptyState({
       },
     ],
   };
-  const promptIcons = [Target, Layers3, Compass];
-  const theme = getDeskTheme(agent.id);
-
   return (
-    <section className="relative mx-auto w-full max-w-5xl px-3 pb-4 pt-1 sm:px-6">
-      <div className="flex flex-col gap-4">
-        {/* Desk Header Banner */}
-        <div className="flex flex-col justify-between gap-3 rounded-xl border border-[#312E2E] bg-[#201D1D] p-4 sm:flex-row sm:items-center sm:p-5">
-          <div>
-            <div className="flex items-center gap-2">
-              <span className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 font-hafferMono text-[0.6875rem] font-bold ${theme.badge}`}>
-                <AgentIcon agent={agent} className="size-4" aria-hidden="true" />
-                {agent.name}
-              </span>
-            </div>
-            <p className="mt-2 text-sm leading-6 text-[#B8B8B8]">
-              {copy.intro}
-            </p>
-          </div>
-        </div>
-
-        {/* Action Prompts Grid */}
-        <div className="grid min-w-0 grid-cols-1 gap-3 sm:gap-4 lg:grid-cols-12">
-          {/* Quick Actions Card */}
-          <div className="min-w-0 rounded-xl border border-[#312E2E] bg-[#201D1D] p-4 sm:p-5 lg:col-span-8">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="font-hafferVf text-base font-bold text-[#F4F4F4]">Quick Actions & Prompts</p>
-                <p className="mt-1 text-xs text-[#817F7F]">Click any card to start drafting.</p>
-              </div>
-              <div className={`flex size-7 items-center justify-center rounded-full ${theme.iconBadge}`}>
-                <Sparkle className="size-3.5" />
-              </div>
-            </div>
-
-            <div className="mt-4 grid min-w-0 grid-cols-1 gap-3 sm:gap-4 md:grid-cols-3">
-              {copy.prompts.map(({ label, description, prompt }, index) => {
-                const Icon = promptIcons[index];
-                return (
-                  <button
-                    className={`group flex min-h-28 flex-col justify-between rounded-lg border border-[#312E2E] bg-[#151313] p-3.5 text-left transition-all duration-200 ${theme.hover}`}
-                    key={label}
-                    onClick={() => onPromptSelect(prompt)}
-                    type="button"
-                  >
-                    <Icon className={`size-4 ${theme.text} ${theme.groupHoverText}`} aria-hidden="true" />
-                    <span>
-                      <span className="flex items-center gap-1 font-hafferVf text-xs font-bold text-[#F4F4F4]">
-                        {label}
-                        <ArrowUpRight className={`size-3 opacity-0 transition-opacity group-hover:opacity-100 ${theme.text} ${theme.groupHoverText}`} />
-                      </span>
-                      <span className="mt-1 block text-[0.6875rem] leading-4 text-[#817F7F]">{description}</span>
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
-          {/* Desk Execution Specs Card */}
-          <div className="min-w-0 rounded-xl border border-[#312E2E] bg-[#201D1D] p-4 sm:p-5 lg:col-span-4">
-            <p className="font-hafferVf text-base font-bold text-[#F4F4F4]">Desk Execution Specs</p>
-            <p className="mt-1 text-xs text-[#817F7F]">Grounded reasoning & deterministic tools.</p>
-
-            <div className="mt-4 space-y-3">
-              <div className="flex items-start gap-3 rounded-lg bg-[#151313] p-3 border border-[#312E2E]">
-                <div className={`flex size-7 items-center justify-center rounded-lg ${theme.iconBadge}`}>
-                  <AgentIcon agent={agent} className="size-3.5" aria-hidden="true" />
-                </div>
-                <div>
-                  <p className="text-xs font-bold text-[#F4F4F4]">Zero Hallucination</p>
-                  <p className="mt-0.5 text-[0.6875rem] text-[#817F7F]">
-                    Numeric queries run through verified Python algorithms.
-                  </p>
-                </div>
-              </div>
-
-              <div className="flex items-start gap-3 rounded-lg bg-[#151313] p-3 border border-[#312E2E]">
-                <div className="flex size-7 items-center justify-center rounded-lg bg-[#6840FF]/20 text-[#6840FF]">
-                  <Zap className="size-3.5" />
-                </div>
-                <div>
-                  <p className="text-xs font-bold text-[#F4F4F4]">Gemini Reasoning</p>
-                  <p className="mt-0.5 text-[0.6875rem] text-[#817F7F]">
-                    Synthesizes multi-step constraints and plans.
-                  </p>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
+    <section aria-labelledby="desk-welcome" className="mx-auto w-full max-w-3xl px-4 py-6 sm:px-6 sm:py-12">
+      <div className="flex flex-col items-center text-center">
+        <AgentIcon agent={agent} className="size-14 sm:size-16" aria-hidden="true" />
+        <h2 id="desk-welcome" className="mt-3 text-2xl font-medium tracking-tight text-[#232037] sm:text-3xl">
+          What would you like to work on?
+        </h2>
+        <p className="mt-2 max-w-lg text-sm leading-6 text-[#565267]">{copy.intro}</p>
+      </div>
+      <div className="mt-6 grid gap-3 sm:grid-cols-3">
+        {copy.prompts.map(({ label, description, prompt }) => (
+          <button
+            key={label}
+            type="button"
+            onClick={() => onPromptSelect(prompt)}
+            className="group rounded-2xl border border-[#d6d8e8] bg-white/80 p-4 text-left transition-colors hover:border-[#b3a1db] hover:bg-white"
+          >
+            <span className="flex items-start justify-between gap-2 text-sm font-semibold leading-5 text-[#302c42]">
+              {label}
+              <ArrowUpRight aria-hidden="true" className="size-4 shrink-0 text-[#74579e]" />
+            </span>
+            <span className="mt-2 block text-xs leading-5 text-[#565267]">{description}</span>
+          </button>
+        ))}
       </div>
     </section>
   );
