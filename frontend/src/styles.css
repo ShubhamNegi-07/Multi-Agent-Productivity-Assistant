@@ -509,7 +509,7 @@ textarea:focus-visible {
 
 .routing-beam {
   stroke-dasharray: 14 100;
-  animation: route-pulse 1.6s linear infinite;
+  animation: route-pulse 3.6s linear infinite;
 }
 
 @keyframes route-pulse {

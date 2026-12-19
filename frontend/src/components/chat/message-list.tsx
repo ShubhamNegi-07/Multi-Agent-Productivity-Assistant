@@ -6,7 +6,6 @@ import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 
 import type { Agent, ChatMessage } from "@/lib/api";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { AgentIcon, getDeskTheme } from "@/components/assistant/agent-icon";
 
@@ -216,11 +215,7 @@ function TypingIndicator({ agent }: { agent: Agent }) {
   const theme = getDeskTheme(agent.id);
   return (
     <div className="flex items-center gap-3 px-1 text-sm text-[#5d596e]" role="status">
-      <Avatar className="size-7 rounded-lg">
-        <AvatarFallback className={`rounded-lg ${theme.iconBadge}`}>
-          <AgentIcon agent={agent} className="size-3.5" aria-hidden="true" />
-        </AvatarFallback>
-      </Avatar>
+      <AgentIcon agent={agent} className="size-7 shrink-0" aria-hidden="true" />
       <div className="flex items-center gap-2">
         <span
           aria-hidden="true"

@@ -3,7 +3,6 @@ import {
   ArrowLeft,
   CirclePlus,
   LoaderCircle,
-  PanelLeftClose,
   RotateCw,
   Search,
   X,
@@ -110,12 +109,12 @@ export function AppSidebar({
           {!isCollapsed && (
             <button
               aria-label="Collapse sidebar"
-              className="ml-auto hidden size-11 min-w-11 shrink-0 items-center justify-center rounded-lg text-[#5d596e] transition-colors hover:bg-white hover:text-[#232037] lg:inline-flex"
+              className="ml-auto hidden size-11 min-w-11 shrink-0 items-center justify-center cursor-pointer rounded-lg bg-transparent text-[#46415a] transition-colors hover:text-[#563593] focus-visible:outline-2 focus-visible:outline-[#7763ad] lg:inline-flex"
               onClick={onToggleCollapsed}
               title="Collapse sidebar"
               type="button"
             >
-              <PanelLeftClose className="size-4" />
+              <ArrowLeft className="size-6" aria-hidden="true" />
             </button>
           )}
         </div>
@@ -172,14 +171,14 @@ export function AppSidebar({
           )}
         </div>
 
-        <div className="scrollbar-hidden mt-4 flex min-h-0 flex-1 flex-col justify-between overflow-y-auto py-2">
+        <div className="scrollbar-hidden mt-4 flex min-h-0 flex-1 flex-col overflow-y-auto py-2">
           {!isCollapsed && (
             <h2 className="mb-2 px-3 text-[0.625rem] font-semibold tracking-wider text-zinc-500 uppercase">
               SPECIALIST DESKS
             </h2>
           )}
           <TooltipProvider>
-            <div className="flex flex-1 flex-col justify-between gap-2 py-1">
+            <div className="flex flex-col gap-2 py-1">
                 {isLoading && (
                   <p className="flex items-center gap-2 px-2 py-3 text-xs text-[#5d596e]">
                     <LoaderCircle className="size-3.5 animate-spin text-[#563593]" />
@@ -204,7 +203,7 @@ export function AppSidebar({
                   const workspaceButton = (
                     <button
                       className={[
-                        "group flex min-h-11 w-full flex-1 items-center justify-between gap-3 rounded-xl px-3 text-left font-sans text-[0.9375rem] leading-none tracking-tight transition-colors duration-150 focus-visible:!-outline-offset-2",
+                        "group flex h-11 w-full shrink-0 items-center justify-between gap-3 rounded-xl px-3 text-left font-sans text-[0.9375rem] leading-none tracking-tight transition-colors duration-150 focus-visible:!-outline-offset-2",
                         isCollapsed ? "justify-center px-0" : "",
                         isActive
                           ? `${theme.activeRow} ${theme.hover} font-semibold`

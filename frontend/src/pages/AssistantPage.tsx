@@ -6,7 +6,7 @@ import {
   Bot,
   Loader2,
   Menu,
-  PanelLeftOpen,
+  ArrowRight,
   RotateCw,
 } from "lucide-react";
 
@@ -346,12 +346,12 @@ export function AssistantPage({ onBackToLanding }: AssistantPageProps) {
           {isSidebarCollapsed && (
             <button
               aria-label="Expand sidebar"
-              className="hidden size-11 min-w-11 shrink-0 items-center justify-center rounded-lg text-[#5d596e] transition-colors hover:bg-white hover:text-[#232037] lg:inline-flex"
+              className="hidden size-11 min-w-11 shrink-0 items-center justify-center cursor-pointer rounded-lg bg-transparent text-[#46415a] transition-colors hover:text-[#563593] focus-visible:outline-2 focus-visible:outline-[#7763ad] lg:inline-flex"
               onClick={handleExpandSidebar}
               title="Expand sidebar"
               type="button"
             >
-              <PanelLeftOpen className="size-4" aria-hidden="true" />
+              <ArrowRight className="size-6" aria-hidden="true" />
             </button>
           )}
           <button

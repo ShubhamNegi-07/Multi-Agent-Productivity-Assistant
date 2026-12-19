@@ -30,7 +30,17 @@ export function PromptStrip() {
                 return (
                   <g key={prompt.id}>
                     <path d={path} stroke={active === index ? getDeskTheme(prompt.id).hex : "#49434d"} />
-                    {active === index && <path className="routing-beam" d={path} pathLength="100" stroke="white" strokeWidth="2" strokeLinecap="round" />}
+                    <path
+                      className="routing-beam"
+                      d={path}
+                      pathLength="100"
+                      stroke={active === index ? "white" : getDeskTheme(prompt.id).hex}
+                      strokeWidth="3"
+                      vectorEffect="non-scaling-stroke"
+                      strokeLinecap="round"
+                      opacity={active === null || active === index ? 1 : 0.35}
+                      style={{ animationDelay: `-${index * 0.67}s`, animationDirection: left ? "reverse" : "normal" }}
+                    />
                   </g>
                 );
               })}
