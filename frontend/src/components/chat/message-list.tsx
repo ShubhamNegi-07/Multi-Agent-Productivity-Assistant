@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Check, Clipboard, Zap } from "lucide-react";
+import { Check, Clipboard } from "lucide-react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 
@@ -106,8 +106,8 @@ export function MessageList({
 function UserMessage({ message }: { message: DisplayMessage }) {
   return (
     <div className="flex justify-end px-1">
-      <div className="max-w-[92%] break-words rounded-2xl rounded-tr-sm border border-[#312E2E] bg-[#201D1D] px-4 py-3 sm:max-w-[82%] lg:max-w-3xl">
-        <p className="break-words [overflow-wrap:anywhere] whitespace-pre-wrap text-sm leading-6 text-[#F4F4F4]">
+      <div className="max-w-[92%] break-words rounded-2xl rounded-tr-sm border border-[#d6cfee] bg-[#ebe5ff] px-4 py-3 sm:max-w-[82%] lg:max-w-3xl">
+        <p className="break-words [overflow-wrap:anywhere] whitespace-pre-wrap text-sm leading-6 text-[#232037]">
           {message.content}
         </p>
       </div>
@@ -123,7 +123,6 @@ function AgentMessage({
   message: DisplayMessage;
 }) {
   const [copied, setCopied] = useState(false);
-  const theme = getDeskTheme(activeAgent.id);
 
   async function copyMessage() {
     try {
@@ -137,26 +136,15 @@ function AgentMessage({
 
   return (
     <div className="group flex items-start gap-3.5">
-      <Avatar className="mt-0.5 size-7 shrink-0 rounded-lg">
-        <AvatarFallback className={`rounded-lg ${theme.iconBadge}`}>
-          <AgentIcon agent={activeAgent} className="size-3.5" aria-hidden="true" />
-        </AvatarFallback>
-      </Avatar>
+      <AgentIcon agent={activeAgent} className="mt-0.5 size-7 shrink-0" />
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-          <span className="font-hafferVf text-xs font-bold leading-5 text-[#F4F4F4]">
+          <span className="font-hafferVf text-xs font-bold leading-5 text-[#232037]">
             {message.agent || activeAgent.name}
           </span>
           {message.isError && (
-            <span className="rounded-full bg-[#F84131]/15 px-2 py-0.5 font-hafferMono text-[0.625rem] font-semibold text-[#F84131]">Error</span>
+            <span className="rounded-full bg-[#F84131]/15 px-2 py-0.5 font-hafferMono text-[0.625rem] font-semibold text-[#ab2431]">Error</span>
           )}
-          {message.elapsedMs !== undefined && (
-            <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 font-hafferMono text-[0.625rem] tabular-nums ${theme.badge}`}>
-              <Zap className={`size-2.5 ${theme.text}`} />
-              {(message.elapsedMs / 1000).toFixed(2)}s
-            </span>
-          )}
-
           {message.toolsUsed && message.toolsUsed.length > 0 && (
             <div
               aria-label="Tools and sources used"
@@ -164,7 +152,7 @@ function AgentMessage({
             >
               {message.toolsUsed.map((toolName) => (
                 <span
-                  className="inline-flex items-center rounded-full border border-[#312E2E] bg-[#151313] px-2 py-1 text-[0.625rem] text-[#B8B8B8]"
+                  className="inline-flex items-center rounded-full border border-[#d6d8e8] bg-[#eff2fc] px-2 py-1 text-[0.625rem] text-[#494558]"
                   key={toolName}
                   title={toolName}
                 >
@@ -176,25 +164,25 @@ function AgentMessage({
 
           <Button
             aria-label={copied ? "Copied response" : "Copy response"}
-            className="size-11 min-w-11 text-[#817F7F] opacity-100 transition-opacity duration-150 hover:text-[#F4F4F4] sm:opacity-0 sm:group-hover:opacity-100"
+            className="size-11 min-w-11 text-[#5d596e] opacity-100 transition-opacity duration-150 hover:text-[#232037] sm:opacity-0 sm:group-hover:opacity-100"
             onClick={copyMessage}
             size="icon"
             variant="ghost"
           >
             {copied ? (
-              <Check className="size-3 text-[#A1FF62]" aria-hidden="true" />
+              <Check className="size-3 text-[#563593]" aria-hidden="true" />
             ) : (
               <Clipboard className="size-3" aria-hidden="true" />
             )}
           </Button>
         </div>
-        <div className="mt-2 max-w-[92%] break-words rounded-xl border border-[#312E2E] bg-[#201D1D] p-4 sm:max-w-[82%] lg:max-w-3xl">
+        <div className="mt-2 max-w-[92%] break-words rounded-xl border border-[#d6d8e8] bg-white p-4 sm:max-w-[82%] lg:max-w-3xl">
           {message.isError ? (
-            <p className="break-words [overflow-wrap:anywhere] whitespace-pre-wrap text-sm leading-7 text-[#F84131]">
+            <p className="break-words [overflow-wrap:anywhere] whitespace-pre-wrap text-sm leading-7 text-[#ab2431]">
               {message.content}
             </p>
           ) : (
-            <div className="markdown-content break-words [overflow-wrap:anywhere] text-sm leading-7 text-[#F4F4F4]/90">
+            <div className="markdown-content break-words [overflow-wrap:anywhere] text-sm leading-7 text-[#232037]/90">
               <ReactMarkdown
                 remarkPlugins={[remarkGfm]}
                 urlTransform={safeUrlTransform}
@@ -227,7 +215,7 @@ function AgentMessage({
 function TypingIndicator({ agent }: { agent: Agent }) {
   const theme = getDeskTheme(agent.id);
   return (
-    <div className="flex items-center gap-3 px-1 text-sm text-[#817F7F]" role="status">
+    <div className="flex items-center gap-3 px-1 text-sm text-[#5d596e]" role="status">
       <Avatar className="size-7 rounded-lg">
         <AvatarFallback className={`rounded-lg ${theme.iconBadge}`}>
           <AgentIcon agent={agent} className="size-3.5" aria-hidden="true" />
@@ -238,7 +226,7 @@ function TypingIndicator({ agent }: { agent: Agent }) {
           aria-hidden="true"
           className={`thinking-spinner size-3.5 shrink-0 rounded-full border-2 ${theme.spinner}`}
         />
-        <span className="text-xs text-[#817F7F]">
+        <span className="text-xs text-[#5d596e]">
           {agent.name} is executing tools…
         </span>
       </div>
