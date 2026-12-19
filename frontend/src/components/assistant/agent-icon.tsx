@@ -212,6 +212,6 @@ export function DeskIcon({
 export function AgentIcon({
   agent,
   ...props
-}: DeskIconProps & { agent: Pick<Agent, "id" | "icon"> }) {
+}: DeskIconProps & { agent: Pick<Agent, "id"> }) {
   return <DeskIcon deskId={agent.id} {...props} />;
 }
