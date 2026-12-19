@@ -486,7 +486,6 @@ textarea:focus-visible {
 
 .desk-tile {
   --desk-ink: color-mix(in srgb, var(--desk-color) 38%, #201a36);
-  border-color: color-mix(in srgb, var(--desk-color) 16%, #d6d8e8);
   background: radial-gradient(ellipse at top right, color-mix(in srgb, var(--desk-color) 10%, transparent), transparent 65%), #fff;
 }
 
@@ -502,10 +501,8 @@ textarea:focus-visible {
 
 @media (hover: hover) and (pointer: fine) {
   .desk-tile:hover::before { opacity: 1; }
-  .desk-tile:hover { border-color: color-mix(in srgb, var(--desk-color) 55%, #312e2e); }
 }
 
-.desk-tile:focus-within { border-color: var(--desk-color); }
 
 .routing-beam {
   stroke-dasharray: 14 100;

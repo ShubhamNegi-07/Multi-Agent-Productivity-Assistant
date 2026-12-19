@@ -114,7 +114,7 @@ export function AppSidebar({
               title="Collapse sidebar"
               type="button"
             >
-              <ArrowLeft className="size-6" aria-hidden="true" />
+              <ArrowLeft className="size-5" aria-hidden="true" />
             </button>
           )}
         </div>

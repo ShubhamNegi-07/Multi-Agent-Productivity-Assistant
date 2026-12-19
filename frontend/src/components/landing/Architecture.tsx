@@ -3,33 +3,33 @@ import { DeskIcon } from "@/components/assistant/agent-icon";
 const steps = [
   {
     step: "01",
-    title: "Domain Prompt Routing",
+    title: "Choose a desk",
     description:
-      "Choose the desk that fits your task and enter your question.",
+      "Pick a specialist and ask your question.",
     deskId: "productivity",
-    badge: "FastAPI Orchestrator",
+    badge: "FastAPI",
   },
   {
     step: "02",
-    title: "Deterministic Tool Execution",
+    title: "Run the tools",
     description:
-      "Each desk has Python tools for tasks such as calculating payments, retrieving a forecast, or building a checklist.",
+      "The desk looks up facts, calculates a result, or builds a checklist.",
     deskId: "finance",
     badge: "Python Tools",
   },
   {
     step: "03",
-    title: "Gemini Reasoning & Synthesis",
+    title: "Explain the result",
     description:
-      "Google Gemini synthesizes the tool outputs into a clear, grounded, and actionable response, maintaining session history and user preferences.",
+      "Gemini uses the tool results to answer your question.",
     deskId: "study",
     badge: "Google Gemini",
   },
   {
     step: "04",
-    title: "Structured Output Delivery",
+    title: "Use your answer",
     description:
-      "Outputs are formatted with latency metrics, copy actions, and interactive card states for immediate productivity.",
+      "Copy the answer or ask a follow-up in the same chat.",
     deskId: "career",
     badge: "OmniDesk UI",
   },

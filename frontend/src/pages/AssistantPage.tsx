@@ -351,7 +351,7 @@ export function AssistantPage({ onBackToLanding }: AssistantPageProps) {
               title="Expand sidebar"
               type="button"
             >
-              <ArrowRight className="size-6" aria-hidden="true" />
+              <ArrowRight className="size-5" aria-hidden="true" />
             </button>
           )}
           <button
