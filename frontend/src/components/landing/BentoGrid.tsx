@@ -104,7 +104,7 @@ function TravelPreview() {
   );
 }
 
-function SimplePreview({ icon: Icon, label, stat }: { icon: LucideIcon; label: string; stat: string; deskId: string }) {
+function SimplePreview({ icon: Icon, label, stat }: { icon: LucideIcon; label: string; stat: string }) {
   return (
     <div className="mt-3.5 flex flex-wrap gap-2 items-center justify-between rounded-lg bg-[#f5f5fc] p-3 border border-[#d6d8e8]">
       <div className="flex items-center gap-2">
@@ -150,28 +150,28 @@ const desks: DeskConfig[] = [
     name: "Career Desk",
     tagline: "Compare your skills with a target role and tailor your résumé and recruiter outreach.",
     tools: ["Skill gaps", "Recruiter outreach", "Résumé checklist"],
-    preview: <SimplePreview icon={TrendingUp} label="Skill gap audit" stat="3 gaps" deskId="career" />,
+    preview: <SimplePreview icon={TrendingUp} label="Skill gap audit" stat="3 gaps" />,
   },
   {
     id: "health",
     name: "Health Desk",
     tagline: "Estimate daily calorie needs and organize workouts across the week.",
     tools: ["BMI report", "Calorie target", "Workout split"],
-    preview: <SimplePreview icon={Dumbbell} label="Hypertrophy split" stat="5 days/week" deskId="health" />,
+    preview: <SimplePreview icon={Dumbbell} label="Hypertrophy split" stat="5 days/week" />,
   },
   {
     id: "recipe",
     name: "Kitchen Desk",
     tagline: "Adjust a recipe for your guest count, convert measurements, and build a shopping list.",
     tools: ["Recipe scaling", "Unit conversion", "Shopping list"],
-    preview: <SimplePreview icon={Utensils} label="Recipe scaled" stat="8 servings" deskId="recipe" />,
+    preview: <SimplePreview icon={Utensils} label="Recipe scaled" stat="8 servings" />,
   },
   {
     id: "study",
     name: "Study Desk",
     tagline: "Plan revision sessions, calculate the grade you need, and turn notes into flashcards.",
     tools: ["Grade calculator", "Study timer", "Flashcards"],
-    preview: <SimplePreview icon={BookOpen} label="Pomodoro blocks" stat="8 sessions" deskId="study" />,
+    preview: <SimplePreview icon={BookOpen} label="Pomodoro blocks" stat="8 sessions" />,
   },
 ];
 
