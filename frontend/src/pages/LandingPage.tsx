@@ -3,8 +3,7 @@ import { Hero } from "@/components/landing/Hero";
 import { PromptStrip } from "@/components/landing/PromptStrip";
 import { BentoGrid } from "@/components/landing/BentoGrid";
 import { Architecture } from "@/components/landing/Architecture";
-import { PricingTable } from "@/components/landing/PricingTable";
-import { CtaBanner, Footer } from "@/components/landing/Footer";
+import { Footer } from "@/components/landing/Footer";
 
 interface LandingPageProps {
   onLaunchApp: () => void;
@@ -12,14 +11,12 @@ interface LandingPageProps {
 
 export function LandingPage({ onLaunchApp }: LandingPageProps) {
   return (
-    <div className="landing-bg min-h-dvh overflow-x-hidden">
+    <div className="landing-bg h-dvh overflow-x-hidden overflow-y-auto scrollbar-hidden">
       <Navbar onLaunchApp={onLaunchApp} />
-      <Hero onLaunchApp={onLaunchApp} />
+      <Hero />
       <PromptStrip />
       <BentoGrid />
       <Architecture />
-      <PricingTable />
-      <CtaBanner onLaunchApp={onLaunchApp} />
       <Footer onLaunchApp={onLaunchApp} />
     </div>
   );
