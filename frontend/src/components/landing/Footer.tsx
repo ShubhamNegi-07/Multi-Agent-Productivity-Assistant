@@ -56,7 +56,7 @@ function FooterWordmark() {
 export function Footer({ onLaunchApp }: FooterProps) {
   return (
     <footer id="footer" className="border-t border-[#d6d8e8] bg-[linear-gradient(145deg,#dceef9,#ece7fa_56%,#fff0df)] text-[#46415a]">
-      <div className="mx-auto max-w-6xl -translate-x-10 px-4 pt-10 pb-6 sm:px-6 sm:pt-12 sm:pb-8 lg:px-8">
+      <div className="mx-auto max-w-6xl px-4 pt-10 pb-6 sm:px-6 sm:pt-12 sm:pb-8 lg:px-8">
         <div className="grid grid-cols-2 items-start gap-6 sm:grid-cols-[minmax(0,1fr)_auto_auto] sm:gap-x-12">
           <div className="col-span-2 flex flex-col sm:col-span-1">
             <OmniLogo />
@@ -113,14 +113,18 @@ export function Footer({ onLaunchApp }: FooterProps) {
         </div>
 
         <FooterWordmark />
-        <div className="flex flex-col items-center justify-between gap-4 border-t border-[#d6d8e8] pt-6 text-xs text-zinc-500 sm:flex-row">
-          <span>© 2026 OmniDesk.</span>
+        <div className="flex flex-col items-center justify-between gap-4 border-t border-[#d6d8e8] pt-6 text-sm text-zinc-500 sm:flex-row">
+          <span className="font-medium">© 2026 OmniDesk.</span>
           <button
-            className="inline-flex min-h-11 items-center gap-1.5 text-[#565267] transition-colors hover:text-[#5735a4]"
-            onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+            className="inline-flex min-h-11 items-center gap-2 rounded-full px-4 text-sm font-medium text-[#565267] transition-colors hover:bg-white/50 hover:text-[#5735a4]"
+            onClick={() =>
+              document
+                .getElementById("landing-page")
+                ?.scrollTo({ top: 0, behavior: "smooth" })
+            }
             type="button"
           >
-            Back to top <ArrowUp className="size-3" aria-hidden="true" />
+            Back to top <ArrowUp className="size-4" aria-hidden="true" />
           </button>
         </div>
       </div>
