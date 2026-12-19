@@ -1,114 +1,91 @@
-import { ArrowRight, ArrowUp, Zap } from "lucide-react";
+import { useEffect, useRef } from "react";
+import { ArrowUp } from "lucide-react";
 import { OmniLogo } from "@/components/brand/OmniLogo";
 
 interface FooterProps {
   onLaunchApp: () => void;
 }
 
-export function CtaBanner({ onLaunchApp }: FooterProps) {
+function FooterWordmark() {
+  const field = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const element = field.current;
+    if (!element) return;
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) {
+        element.classList.add("in-view");
+        observer.disconnect();
+      }
+    });
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, []);
+
   return (
-    <section className="bg-[#151313] px-4 py-12 sm:px-6 sm:py-20 lg:px-8">
-      <div className="mx-auto max-w-4xl">
-        <div className="osmo-card relative overflow-hidden px-4 py-10 text-center sm:px-14 sm:py-18">
-          {/* Ambient Glow */}
-          <div className="pointer-events-none absolute inset-0 flex justify-center">
-            <div className="h-full w-full rounded-2xl bg-[radial-gradient(ellipse_at_center,rgba(104,64,255,0.18),transparent_70%)]" />
-          </div>
-
-          <div className="relative z-10">
-            <div className="osmo-mono-badge mx-auto mb-4 inline-flex items-center gap-1.5 border border-[#312E2E] bg-[#151313] text-[#A1FF62]">
-              Start Working With Clarity
-            </div>
-            <h2 className="fluid-section-heading font-hafferXh text-2xl font-normal tracking-tight text-[#F4F4F4] sm:text-3xl">
-              Supercharge Your Workflow With OmniDesk
-            </h2>
-            <p className="fluid-body mx-auto mt-4 max-w-lg leading-relaxed text-[#B8B8B8]">
-              Eight dedicated specialists for finance, travel, planning, career, health, kitchen,
-              and study. Powered by verified Python tools and Google Gemini reasoning.
-            </p>
-
-            <div className="mt-8 flex flex-col items-center justify-center gap-4 sm:flex-row">
-              <button
-                className="btn-osmo-purple min-h-11 w-full px-5 py-3.5 text-base sm:w-auto sm:px-8"
-                onClick={onLaunchApp}
-                type="button"
-              >
-                <Zap className="size-4 fill-current text-[#A1FF62]" />
-                Bring your work into focus
-                <ArrowRight className="size-4" />
-              </button>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
+    <div className="footer-wordmark" aria-hidden="true" ref={field}
+      onPointerMove={(event) => {
+        if (event.pointerType === "touch") return;
+        const bounds = event.currentTarget.getBoundingClientRect();
+        const x = event.clientX - bounds.left;
+        for (const letter of event.currentTarget.querySelectorAll("i")) {
+          const distance = Math.abs(x - letter.offsetLeft - letter.offsetWidth / 2);
+          letter.style.setProperty("--lift", -18 * Math.max(0, 1 - distance / (bounds.width * 0.21)) + "px");
+        }
+      }}
+      onPointerLeave={(event) => {
+        for (const letter of event.currentTarget.querySelectorAll("i")) letter.style.removeProperty("--lift");
+      }}
+      onPointerDown={(event) => {
+        if (event.pointerType !== "touch" || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+        const x = event.clientX - event.currentTarget.getBoundingClientRect().left;
+        for (const letter of event.currentTarget.querySelectorAll("i")) {
+          letter.animate([{ transform: "translateY(0)" }, { transform: "translateY(-10px)" }, { transform: "translateY(0)" }], {
+            duration: 360, delay: Math.abs(x - letter.offsetLeft - letter.offsetWidth / 2) * 0.4,
+          });
+        }
+      }}
+    >
+      {Array.from("OmniDesk", (letter, index) => (
+        <span key={index} style={{ animationDelay: index * 45 + "ms" }}><i>{letter}</i></span>
+      ))}
+    </div>
   );
 }
 
 export function Footer({ onLaunchApp }: FooterProps) {
   return (
-    <footer className="border-t border-white/10 bg-[#0f0f0f] text-zinc-300">
-      <div className="mx-auto max-w-7xl px-4 pt-12 pb-8 sm:px-6 sm:pt-16 sm:pb-10 lg:px-8">
-        <div className="grid grid-cols-1 items-start gap-8 sm:grid-cols-2 lg:grid-cols-4">
-          <div className="flex flex-col sm:col-span-2 lg:col-span-1">
+    <footer id="footer" className="border-t border-[#d6d8e8] bg-[linear-gradient(145deg,#dceef9,#ece7fa_56%,#fff0df)] text-[#46415a]">
+      <div className="mx-auto max-w-6xl -translate-x-10 px-4 pt-10 pb-6 sm:px-6 sm:pt-12 sm:pb-8 lg:px-8">
+        <div className="grid grid-cols-2 items-start gap-6 sm:grid-cols-[minmax(0,1fr)_auto_auto] sm:gap-x-12">
+          <div className="col-span-2 flex flex-col sm:col-span-1">
             <OmniLogo />
-            <p className="fluid-body mt-4 max-w-sm leading-relaxed text-zinc-400">
-              Multi-agent AI workspace routing your tasks across 8 domain-specialized desks for
-              finance, travel, planning, career, and study.
+            <p className="fluid-body mt-4 max-w-sm leading-relaxed text-[#565267]">
+              Eight specialist desks for everyday tasks, from planning a trip to balancing a budget.
             </p>
-            <div className="mt-5 inline-flex w-fit items-center gap-2 rounded-full border border-white/10 bg-white/[0.03] px-3.5 py-2 text-xs">
-              <span className="size-2 animate-pulse rounded-full bg-[#84cc16]" />
-              <span className="text-zinc-200">All Systems Operational</span>
-            </div>
           </div>
 
           <div>
-            <h2 className="mb-4 text-sm font-semibold text-white">Specialist Desks</h2>
-            <ul className="space-y-3 text-sm text-zinc-400">
+            <h2 className="mb-4 text-sm font-semibold text-[#232037]">Product</h2>
+            <ul className="space-y-0 text-sm text-[#46415a]">
               <li>
-                <a className="inline-flex min-h-11 items-center transition-colors hover:text-[#84cc16]" href="#desks">
-                  Weather &amp; Travel
+                <a className="inline-flex min-h-11 items-center transition-colors hover:text-[#5735a4]" href="#playground">
+                  Desk routing diagram
                 </a>
               </li>
               <li>
-                <a className="inline-flex min-h-11 items-center transition-colors hover:text-[#84cc16]" href="#desks">
-                  Finance &amp; Planning
-                </a>
-              </li>
-              <li>
-                <a className="inline-flex min-h-11 items-center transition-colors hover:text-[#84cc16]" href="#desks">
-                  Career &amp; Study
-                </a>
-              </li>
-              <li>
-                <a className="inline-flex min-h-11 items-center transition-colors hover:text-[#84cc16]" href="#desks">
-                  Health &amp; Kitchen
-                </a>
-              </li>
-            </ul>
-          </div>
-
-          <div>
-            <h2 className="mb-4 text-sm font-semibold text-white">Product</h2>
-            <ul className="space-y-3 text-sm text-zinc-400">
-              <li>
-                <a className="inline-flex min-h-11 items-center transition-colors hover:text-[#84cc16]" href="#playground">
-                  Interactive Playground
-                </a>
-              </li>
-              <li>
-                <a className="inline-flex min-h-11 items-center transition-colors hover:text-[#84cc16]" href="#architecture">
+                <a className="inline-flex min-h-11 items-center transition-colors hover:text-[#5735a4]" href="#architecture">
                   How It Works
                 </a>
               </li>
               <li>
-                <a className="inline-flex min-h-11 items-center transition-colors hover:text-[#84cc16]" href="#architecture">
-                  Architecture
+                <a className="inline-flex min-h-11 items-center transition-colors hover:text-[#5735a4]" href="#desks">
+                  Specialist desks
                 </a>
               </li>
               <li>
                 <button
-                  className="min-h-11 transition-colors hover:text-[#84cc16]"
+                  className="min-h-11 transition-colors hover:text-[#5735a4]"
                   onClick={onLaunchApp}
                   type="button"
                 >
@@ -119,11 +96,11 @@ export function Footer({ onLaunchApp }: FooterProps) {
           </div>
 
           <div>
-            <h2 className="mb-4 text-sm font-semibold text-white">Connect</h2>
-            <ul className="space-y-3 text-sm text-zinc-400">
+            <h2 className="mb-4 text-sm font-semibold text-[#232037]">Connect</h2>
+            <ul className="space-y-0 text-sm text-[#46415a]">
               <li>
                 <a
-                  className="inline-flex min-h-11 items-center transition-colors hover:text-[#84cc16]"
+                  className="inline-flex min-h-11 items-center transition-colors hover:text-[#5735a4]"
                   href="https://github.com/ShubhamNegi-07"
                   rel="noreferrer"
                   target="_blank"
@@ -131,28 +108,15 @@ export function Footer({ onLaunchApp }: FooterProps) {
                   GitHub ↗
                 </a>
               </li>
-              <li>
-                <a className="inline-flex min-h-11 items-center transition-colors hover:text-[#84cc16]" href="/docs">
-                  API Documentation ↗
-                </a>
-              </li>
-              <li>
-                <button
-                  className="min-h-11 transition-colors hover:text-[#84cc16]"
-                  onClick={onLaunchApp}
-                  type="button"
-                >
-                  Open Workspace
-                </button>
-              </li>
             </ul>
           </div>
         </div>
 
-        <div className="mt-12 flex flex-col items-center justify-between gap-4 border-t border-white/10 pt-6 text-xs text-zinc-500 sm:flex-row">
+        <FooterWordmark />
+        <div className="flex flex-col items-center justify-between gap-4 border-t border-[#d6d8e8] pt-6 text-xs text-zinc-500 sm:flex-row">
           <span>© 2026 OmniDesk.</span>
           <button
-            className="inline-flex min-h-11 items-center gap-1.5 text-zinc-400 transition-colors hover:text-[#84cc16]"
+            className="inline-flex min-h-11 items-center gap-1.5 text-[#565267] transition-colors hover:text-[#5735a4]"
             onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
             type="button"
           >
