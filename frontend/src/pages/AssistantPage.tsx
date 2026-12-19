@@ -403,7 +403,7 @@ export function AssistantPage({ onBackToLanding }: AssistantPageProps) {
                   </div>
                   <h2 className="mt-5 font-hafferVf text-lg font-bold text-[#232037]">Workspace Unavailable</h2>
                   <p className="mt-2 text-xs leading-6 text-[#5d596e]">
-                    {agentLoadError} Ensure backend is running on port 8001.
+                    {agentLoadError} Ensure backend is running on port 8000.
                   </p>
                 </>
               ) : (
