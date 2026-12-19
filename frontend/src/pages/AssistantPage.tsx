@@ -4,8 +4,6 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowLeft,
   Bot,
-  ChevronDown,
-  CirclePlus,
   Loader2,
   Menu,
   PanelLeftOpen,
@@ -25,7 +23,6 @@ import {
   type DisplayMessage,
 } from "@/components/chat/message-list";
 import { EmptyState } from "@/components/assistant/empty-state";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { AgentIcon, getDeskTheme } from "@/components/assistant/agent-icon";
 import { Sheet, SheetContent } from "@/components/ui/sheet";
 
@@ -308,7 +305,7 @@ export function AssistantPage({ onBackToLanding }: AssistantPageProps) {
   }, []);
 
   return (
-    <div className="app-bg relative flex h-dvh min-h-dvh overflow-x-hidden bg-[#151313] text-[#F4F4F4]">
+    <div className="app-bg relative flex h-dvh min-h-dvh overflow-x-hidden bg-[#eff2fc] text-[#232037]">
       {/* Desktop Sidebar */}
       <div className={isSidebarCollapsed ? "hidden" : "hidden shrink-0 lg:block"}>
         <AppSidebar
@@ -345,11 +342,11 @@ export function AssistantPage({ onBackToLanding }: AssistantPageProps) {
 
       <main className="relative flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
         {/* App Bar Header */}
-        <header className="flex h-auto min-h-[calc(4rem+env(safe-area-inset-top))] min-w-0 shrink-0 flex-nowrap items-center gap-2 border-b border-[#312E2E] bg-[#151313]/90 px-3 pt-[env(safe-area-inset-top)] backdrop-blur-xl sm:gap-3 sm:px-6">
+        <header className="flex h-auto min-h-[calc(4rem+env(safe-area-inset-top))] min-w-0 shrink-0 flex-nowrap items-center gap-2 bg-transparent px-3 pt-[env(safe-area-inset-top)] sm:gap-3 sm:px-6">
           {isSidebarCollapsed && (
             <button
               aria-label="Expand sidebar"
-              className="hidden size-11 min-w-11 shrink-0 items-center justify-center rounded-lg text-[#817F7F] transition-colors hover:bg-[#201D1D] hover:text-[#F4F4F4] lg:inline-flex"
+              className="hidden size-11 min-w-11 shrink-0 items-center justify-center rounded-lg text-[#5d596e] transition-colors hover:bg-white hover:text-[#232037] lg:inline-flex"
               onClick={handleExpandSidebar}
               title="Expand sidebar"
               type="button"
@@ -360,7 +357,7 @@ export function AssistantPage({ onBackToLanding }: AssistantPageProps) {
           <button
             aria-label="Open navigation"
             aria-expanded={isMobileSidebarOpen}
-            className="inline-flex size-11 min-w-11 shrink-0 items-center justify-center rounded-lg text-[#817F7F] hover:bg-[#201D1D] hover:text-[#F4F4F4] lg:hidden"
+            className="inline-flex size-11 min-w-11 shrink-0 items-center justify-center rounded-lg text-[#5d596e] hover:bg-white hover:text-[#232037] lg:hidden"
             onClick={() => setIsMobileSidebarOpen(true)}
             type="button"
           >
@@ -370,7 +367,7 @@ export function AssistantPage({ onBackToLanding }: AssistantPageProps) {
           {onBackToLanding && (
             <button
               aria-label="Back to landing page"
-              className="inline-flex size-11 min-w-11 shrink-0 items-center justify-center rounded-full border border-[#312E2E] bg-[#201D1D] text-xs text-[#817F7F] transition-colors hover:text-[#A1FF62] lg:hidden"
+              className="inline-flex size-11 min-w-11 shrink-0 items-center justify-center rounded-full border border-[#d6d8e8] bg-white text-xs text-[#5d596e] transition-colors hover:text-[#563593] lg:hidden"
               onClick={onBackToLanding}
               type="button"
             >
@@ -378,59 +375,41 @@ export function AssistantPage({ onBackToLanding }: AssistantPageProps) {
             </button>
           )}
 
-          <Avatar className="size-8 rounded-lg">
-            <AvatarFallback className={`rounded-lg ${activeAgent ? activeTheme.iconBadge : "border border-[#312E2E] bg-[#201D1D]"}`}>
-              {activeAgent ? <AgentIcon agent={activeAgent} className="size-4" /> : <Bot className="size-4" />}
-            </AvatarFallback>
-          </Avatar>
+          {activeAgent ? (
+            <AgentIcon agent={activeAgent} className="size-7 shrink-0" />
+          ) : (
+            <Bot className="size-7 shrink-0" aria-hidden="true" />
+          )}
 
-          <div className="min-w-0 flex-1 border-l border-[#312E2E] pl-2 sm:pl-3.5">
+          <div className="min-w-0 flex-1">
             <div className="flex min-w-0 items-center gap-1.5 text-base sm:gap-2 sm:text-lg">
-              <span className="hidden shrink-0 text-[#817F7F] sm:inline">OmniDesk</span>
-              <span className="hidden shrink-0 text-[#817F7F]/40 sm:inline">/</span>
-              <span className={`min-w-0 truncate font-hafferVf font-bold ${activeAgent ? activeTheme.text : "text-[#F4F4F4]"}`}>{activeAgent?.name ?? "Workspace"}</span>
-              <ChevronDown className={`size-4 shrink-0 ${activeAgent ? activeTheme.text : "text-[#817F7F]"}`} />
+              <span className={`min-w-0 truncate font-hafferVf font-bold ${activeAgent ? activeTheme.text : "text-[#232037]"}`}>{activeAgent?.name ?? "Workspace"}</span>
             </div>
           </div>
 
-          <div className="ml-auto flex shrink-0 items-center gap-2">
-            <button
-              className={[
-                "hidden min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-medium transition-all sm:inline-flex",
-                activeTheme.badge,
-                activeTheme.hover,
-              ].join(" ")}
-              disabled={isActiveDeskLoading}
-              onClick={handleNewChat}
-              type="button"
-            >
-              <CirclePlus className={`size-3 ${activeTheme.text}`} />
-              New thread
-            </button>
-          </div>
         </header>
 
         {/* Chat Scroll View */}
         <div
-          className="scrollbar-hidden min-h-0 flex-1 overflow-y-auto overscroll-contain pt-3 pb-36 sm:pb-40"
+          className="scrollbar-hidden min-h-0 flex-1 overflow-y-auto overscroll-contain pt-3 pb-28 sm:pb-32"
           ref={chatScrollRef}
         >
           {!activeAgent ? (
             <div className="mx-auto flex min-h-full max-w-md flex-col items-center justify-center px-6 text-center">
               {agentLoadError ? (
                 <>
-                  <div className="flex size-12 items-center justify-center rounded-2xl border border-red-500/30 bg-red-500/10 text-red-400">
+                  <div className="flex size-12 items-center justify-center rounded-2xl border border-red-500/30 bg-red-500/10 text-red-700">
                     <RotateCw className="size-5" />
                   </div>
-                  <h2 className="mt-5 font-hafferVf text-lg font-bold text-[#F4F4F4]">Workspace Unavailable</h2>
-                  <p className="mt-2 text-xs leading-6 text-[#817F7F]">
+                  <h2 className="mt-5 font-hafferVf text-lg font-bold text-[#232037]">Workspace Unavailable</h2>
+                  <p className="mt-2 text-xs leading-6 text-[#5d596e]">
                     {agentLoadError} Ensure backend is running on port 8001.
                   </p>
                 </>
               ) : (
                 <>
-                  <Loader2 className="size-5 animate-spin text-[#A1FF62]" />
-                  <p className="mt-3 text-xs text-[#817F7F]">Loading agent desks…</p>
+                  <Loader2 className="size-5 animate-spin text-[#563593]" />
+                  <p className="mt-3 text-xs text-[#5d596e]">Loading agent desks…</p>
                 </>
               )}
             </div>
@@ -450,7 +429,6 @@ export function AssistantPage({ onBackToLanding }: AssistantPageProps) {
 
         {/* Floating Composer */}
         <Composer
-          agent={activeAgent}
           disabled={!activeAgent || isActiveDeskLoading}
           onChange={setDraft}
           onSubmit={handleSendMessage}
