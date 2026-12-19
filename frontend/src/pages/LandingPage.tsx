@@ -11,7 +11,7 @@ interface LandingPageProps {
 
 export function LandingPage({ onLaunchApp }: LandingPageProps) {
   return (
-    <div className="landing-bg h-dvh overflow-x-hidden overflow-y-auto scrollbar-hidden">
+    <div id="landing-page" className="landing-bg h-dvh overflow-x-hidden overflow-y-auto scrollbar-hidden">
       <Navbar onLaunchApp={onLaunchApp} />
       <Hero />
       <PromptStrip />
