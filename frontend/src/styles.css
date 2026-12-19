@@ -117,24 +117,36 @@ button, input, textarea {
 
 /* ── Osmo Backgrounds ── */
 .landing-bg {
-  background-color: #151313;
-  background-image:
-    radial-gradient(circle at 50% -10%, rgba(104, 64, 255, 0.18), transparent 45rem),
-    radial-gradient(circle at 80% 50%, rgba(161, 255, 98, 0.1), transparent 35rem),
-    linear-gradient(rgba(49, 46, 46, 0.35) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(49, 46, 46, 0.35) 1px, transparent 1px);
-  background-size: auto, auto, 3rem 3rem, 3rem 3rem;
-  background-position: center;
+  color-scheme: light;
+  color: #232037;
+  background: #f5f5fc;
 }
 
+.landing-bg .osmo-card {
+  background: #fff;
+  border-color: #d6d8e8;
+  box-shadow: 0 12px 36px -22px #56497768;
+}
+
+.landing-bg .btn-osmo-stroke {
+  color: #302c42;
+  border-color: #c5c3d6;
+}
+
+
 .app-bg {
-  background-color: #151313;
-  background-image:
-    radial-gradient(circle at 85% -15%, rgba(161, 255, 98, 0.12), transparent 38rem),
-    linear-gradient(rgba(49, 46, 46, 0.25) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(49, 46, 46, 0.25) 1px, transparent 1px);
-  background-size: auto, 3rem 3rem, 3rem 3rem;
-  background-position: center;
+  color-scheme: light;
+  --foreground: 250 17% 17%;
+  --background: 236 48% 97%;
+  --card: 0 0% 100%;
+  --card-foreground: var(--foreground);
+  --muted: 244 36% 94%;
+  --muted-foreground: 251 11% 38%;
+  --border: 235 28% 87%;
+  --input: var(--border);
+  --primary: 262 47% 40%;
+  --primary-foreground: 0 0% 100%;
+  background: linear-gradient(155deg, #e4f2fa, #efedfb 55%, #faf3ec);
 }
 
 /* ── Osmo Glass & Card Styles ── */
@@ -337,18 +349,18 @@ code {
 .markdown-content blockquote {
   border-left: 2px solid #6840FF;
   padding-left: 0.75rem;
-  color: #B8B8B8;
+  color: #494558;
 }
 
 .markdown-content a {
-  color: #A1FF62;
+  color: #563593;
   text-decoration: underline;
   text-underline-offset: 0.15em;
 }
 
 .markdown-content code {
   border-radius: 0.25rem;
-  background: #151313;
+  background: #f4f3fa;
   padding: 0.1rem 0.3rem;
   font-family: ui-monospace, monospace;
   font-size: 0.9em;
@@ -356,9 +368,9 @@ code {
 
 .markdown-content pre {
   overflow-x: auto;
-  border: 1px solid #312E2E;
+  border: 1px solid #d6d8e8;
   border-radius: 0.5rem;
-  background: #151313;
+  background: #f4f3fa;
   padding: 0.75rem;
 }
 
@@ -372,13 +384,13 @@ code {
 
 .markdown-content th,
 .markdown-content td {
-  border: 1px solid #312E2E;
+  border: 1px solid #d6d8e8;
   padding: 0.4rem 0.6rem;
   text-align: left;
 }
 
 .markdown-content th {
-  background: #151313;
+  background: #f4f3fa;
 }
 
 button {
@@ -407,5 +419,102 @@ textarea:focus-visible {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+  }
+}
+
+.desk-tile {
+  --desk-ink: color-mix(in srgb, var(--desk-color) 38%, #201a36);
+  border-color: color-mix(in srgb, var(--desk-color) 16%, #d6d8e8);
+  background: radial-gradient(ellipse at top right, color-mix(in srgb, var(--desk-color) 10%, transparent), transparent 65%), #fff;
+}
+
+.desk-tile::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(18rem circle at var(--spot-x, 50%) var(--spot-y, 50%), color-mix(in srgb, var(--desk-color) 18%, transparent), transparent 80%);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .desk-tile:hover::before { opacity: 1; }
+  .desk-tile:hover { border-color: color-mix(in srgb, var(--desk-color) 55%, #312e2e); }
+}
+
+.desk-tile:focus-within { border-color: var(--desk-color); }
+
+.routing-beam {
+  stroke-dasharray: 14 100;
+  animation: route-pulse 1.6s linear infinite;
+}
+
+@keyframes route-pulse {
+  from { stroke-dashoffset: 14; }
+  to { stroke-dashoffset: -100; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .routing-beam { display: none; }
+}
+
+.footer-wordmark {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  margin-top: clamp(2rem, 5vw, 5rem);
+  padding-block: .15em .08em;
+  border-top: 1px solid #cfccdf;
+  font: 800 clamp(3rem, 18vw, 14.5rem)/1 Arial, sans-serif;
+  letter-spacing: -.055em;
+  color: #4b3877;
+  user-select: none;
+}
+
+.footer-wordmark i {
+  display: block;
+  font-style: normal;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .footer-wordmark.in-view span {
+    animation: footer-letter-rise .55s backwards ease-out;
+  }
+
+  .footer-wordmark i {
+    transform: translateY(var(--lift, 0px));
+    transition: transform .26s cubic-bezier(.2,.8,.3,1.15);
+  }
+
+  @keyframes footer-letter-rise {
+    from { opacity: 0; transform: translateY(.35em); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .jelly-body {
+    transform-origin: 32px 57px;
+    animation: jelly-bounce 3.4s ease-in-out infinite;
+  }
+
+  .jelly-eyes {
+    transform-origin: 32px 35px;
+    animation: jelly-blink 5.2s linear infinite;
+    animation-delay: inherit;
+  }
+
+  @keyframes jelly-bounce {
+    0%, 55%, 100% { transform: none; }
+    63% { transform: scale(1.045, .95); }
+    74% { transform: translateY(-2px) scale(.97, 1.02); }
+    84% { transform: scale(1.035, .965); }
+    92% { transform: scale(.99, 1.01); }
+  }
+
+  @keyframes jelly-blink {
+    0%, 89%, 94%, 100% { transform: none; }
+    92% { transform: scaleY(.12); }
   }
 }
