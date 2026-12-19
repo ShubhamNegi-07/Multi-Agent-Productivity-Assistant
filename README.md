@@ -80,10 +80,10 @@ From the repository root, create and activate a virtual environment, install dep
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install -r backend\requirements.txt
-python -m uvicorn backend.main:app --reload --port 8001
+python -m uvicorn backend.main:app --reload --port 8000
 ```
 
-The API listens on `http://127.0.0.1:8001`.
+The API listens on `http://127.0.0.1:8000`.
 
 ### Run the frontend
 
@@ -95,7 +95,7 @@ npm install
 npm run dev
 ```
 
-Open the Vite URL printed in the terminal (normally `http://localhost:5173`). During development, Vite proxies `/api` requests to the backend on port `8001`. To use a different API host, set `VITE_API_BASE_URL` before starting the frontend.
+Open the Vite URL printed in the terminal (normally `http://localhost:5173`). The frontend reads the backend URL from `VITE_API_BASE_URL` (configured in `frontend/.env` for local development); Vite's `/api` proxy uses the same setting.
 
 ## API
 
