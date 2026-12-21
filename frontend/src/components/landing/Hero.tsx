@@ -4,7 +4,7 @@ import { DeskIcon } from "@/components/assistant/agent-icon";
 
 export function Hero() {
   return (
-    <section className="relative isolate overflow-hidden bg-[linear-gradient(165deg,#a8d8ee_0%,#dad8ff_45%,#fff0df_82%)] px-4 pb-14 pt-[calc(5rem+env(safe-area-inset-top))] sm:px-6 sm:pt-[calc(6rem+env(safe-area-inset-top))]">
+    <section className="relative isolate overflow-hidden bg-[linear-gradient(165deg,#a8d8ee_0%,#dad8ff_45%,#fff0df_82%)] px-4 pb-6 sm:pb-14 pt-[calc(5rem+env(safe-area-inset-top))] sm:px-6 sm:pt-[calc(6rem+env(safe-area-inset-top))]">
       <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-24 -z-10 mx-auto hidden h-80 max-w-7xl lg:block">
         <DeskIcon deskId="weather" className="absolute left-[6%] top-8 size-20 -rotate-12" />
         <DeskIcon deskId="study" className="absolute bottom-16 left-[17%] size-12 rotate-6" />
@@ -14,7 +14,7 @@ export function Hero() {
         <h1 className="font-hafferXh font-medium leading-[0.98] tracking-[-0.06em] text-[#232037]" style={{ fontSize: "clamp(2.875rem, 6.25vw, 5.25rem)" }}>
           One workspace<br />Eight specialists
         </h1>
-        <p className="mx-auto mt-5 max-w-lg text-base leading-relaxed text-[#46415a] sm:text-lg">
+        <p className="mx-auto mt-3 max-w-lg sm:mt-5 text-base leading-relaxed text-[#46415a] sm:text-lg">
           Plan a trip, work through a budget, or prepare for an exam. Choose a specialist and start with a question.
         </p>
       </div>
@@ -62,7 +62,7 @@ export function Hero() {
                     <div className="flex items-center gap-2 font-hafferVf text-base font-semibold text-[#232037]"><DeskIcon deskId="finance" className="size-7" />Finance Desk</div>
                   </div>
 
-                  <div className="ml-auto max-w-[80%] rounded-2xl rounded-br-md bg-[#ebe5ff] px-4 py-2.5 text-xs text-[#232037]">
+                  <div className="ml-auto max-w-[94%] sm:max-w-[80%] rounded-2xl rounded-br-md bg-[#ebe5ff] px-4 py-2.5 text-xs text-[#232037]">
                     Calculate monthly EMI for a $60,000 auto loan at 8.25% interest over 5 years.
                   </div>
 

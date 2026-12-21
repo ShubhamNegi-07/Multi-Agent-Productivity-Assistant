@@ -29,7 +29,7 @@ export function Navbar({ onLaunchApp }: NavbarProps) {
 
   return (
     <nav className="fixed inset-x-0 top-0 z-50 bg-transparent text-[#232037] pt-[env(safe-area-inset-top)] font-hafferXh">
-      <div className="mx-auto flex h-20 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto flex h-16 max-w-7xl sm:h-20 items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
         {/* Brand Logo */}
         <button className="min-h-11 min-w-11 shrink-0 cursor-pointer [&_span]:text-[#232037]" onClick={onLaunchApp} type="button" aria-label="Open OmniDesk">
           <OmniLogo />

@@ -129,7 +129,7 @@ export function BentoGrid() {
             return (
             <div
               id={`desk-${desk.id}`}
-              className="desk-tile scroll-mt-24 relative isolate min-w-0 overflow-hidden rounded-3xl p-5 sm:p-6 lg:col-span-4 lg:first:col-span-8 lg:[&:nth-child(4)]:col-span-8 lg:[&:nth-child(n+5)]:col-span-6 xl:[&:nth-child(n+5)]:col-span-3"
+              className="desk-tile relative isolate min-w-0 overflow-hidden rounded-3xl p-5 sm:p-6 lg:col-span-4 lg:first:col-span-8 lg:[&:nth-child(4)]:col-span-8 lg:[&:nth-child(n+5)]:col-span-6 xl:[&:nth-child(n+5)]:col-span-3"
               style={{ "--desk-color": theme.hex } as CSSProperties}
               onPointerMove={(event) => {
                 if (event.pointerType === "touch") return;

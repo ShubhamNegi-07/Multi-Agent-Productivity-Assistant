@@ -57,14 +57,14 @@ export function Composer({
   }
 
   return (
-    <div className="pointer-events-none absolute inset-x-0 bottom-0 z-50 flex justify-center px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:px-6">
+    <div className="shrink-0 flex justify-center px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:px-6">
       <form className="pointer-events-auto w-full max-w-3xl font-hafferXh" onSubmit={submit}>
         <div className="relative mx-auto w-full rounded-2xl bg-white/95 shadow-[0_24px_60px_-16px_rgba(74,61,111,0.18)] backdrop-blur-2xl">
           {/* Text input area */}
           <div className="relative flex min-h-16 w-full items-center px-4 py-3">
             <Textarea
               aria-label="Message assistant"
-              className="min-h-11 max-h-40 w-full resize-none break-words rounded-md !border-0 bg-transparent py-1.5 pr-14 font-hafferXh text-base leading-6 text-[#232037] shadow-none placeholder:text-[#5d596e] outline-none focus:!border-0 focus:outline-none focus:ring-0 focus-visible:!outline-none focus-visible:!ring-0 sm:text-sm"
+              className="min-h-11 max-h-[min(10rem,25dvh)] w-full resize-none break-words rounded-md !border-0 bg-transparent py-1.5 pr-14 font-hafferXh text-base leading-6 text-[#232037] shadow-none placeholder:text-[#5d596e] outline-none focus:!border-0 focus:outline-none focus:ring-0 focus-visible:!outline-none focus-visible:!ring-0 sm:text-sm"
               data-gramm="false"
               disabled={disabled}
               onChange={handleChange}

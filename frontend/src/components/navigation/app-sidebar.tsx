@@ -88,7 +88,7 @@ export function AppSidebar({
     <aside
       className={[
         "flex h-dvh min-h-0 shrink-0 flex-col border-r border-[#d6d8e8] bg-[#eff2fc] pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] text-[#232037] transition-[width] duration-200 ease-in-out",
-        isCollapsed ? "w-16 items-center px-0" : "w-72 px-3",
+        isCollapsed ? "w-16 items-center px-0" : "w-72 max-w-full px-3",
       ].join(" ")}
     >
       <div className="flex min-h-0 w-full flex-1 flex-col overflow-hidden">

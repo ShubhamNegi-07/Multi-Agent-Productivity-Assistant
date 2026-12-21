@@ -130,6 +130,14 @@ export function AssistantPage({ onBackToLanding }: AssistantPageProps) {
   const remember = true;
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
+  useEffect(() => {
+    const desktop = window.matchMedia("(min-width: 1024px)");
+    const closeDrawerOnDesktop = () => {
+      if (desktop.matches) setIsMobileSidebarOpen(false);
+    };
+    desktop.addEventListener("change", closeDrawerOnDesktop);
+    return () => desktop.removeEventListener("change", closeDrawerOnDesktop);
+  }, []);
   const [agentLoadError, setAgentLoadError] = useState<string | null>(null);
   const inFlightDesks = useRef(new Set<string>());
   const chatScrollRef = useRef<HTMLDivElement>(null);
@@ -391,7 +399,7 @@ export function AssistantPage({ onBackToLanding }: AssistantPageProps) {
 
         {/* Chat Scroll View */}
         <div
-          className="scrollbar-hidden min-h-0 flex-1 overflow-y-auto overscroll-contain pt-3 pb-28 sm:pb-32"
+          className="scrollbar-hidden min-h-0 flex-1 overflow-y-auto overscroll-contain pt-3 pb-4"
           ref={chatScrollRef}
         >
           {!activeAgent ? (
