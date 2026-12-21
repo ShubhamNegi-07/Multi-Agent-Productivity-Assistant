@@ -1,8 +1,21 @@
-﻿# OmniDesk — Multi-Agent AI Productivity Workspace
+﻿<h1 align="center">OmniDesk — Multi-Agent AI Productivity Workspace</h1>
 
-[Live frontend](https://omnidesk-agents.vercel.app) · [Live API](https://omnidesk-backend-b6ax.onrender.com) · [API documentation](https://omnidesk-backend-b6ax.onrender.com/docs)
+<p align="center">
+  <a href="https://omnidesk-agents.vercel.app/">Live frontend</a>
+  &emsp;&emsp;
+  <a href="https://omnidesk-backend-b6ax.onrender.com/">Live API</a>
+  &emsp;&emsp;
+  <a href="https://omnidesk-backend-b6ax.onrender.com/docs">API documentation</a>
+</p>
 
-![React](https://img.shields.io/badge/React-18-087EA4) ![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6) ![FastAPI](https://img.shields.io/badge/FastAPI-009688) ![Gemini](https://img.shields.io/badge/Gemini-2.5_Flash-4255A4) ![Vercel](https://img.shields.io/badge/Vercel-000000) ![Render](https://img.shields.io/badge/Render-4351E8)
+<p align="center">
+  <img alt="React" src="https://img.shields.io/badge/React-18-087EA4">
+  <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-5-3178C6">
+  <img alt="FastAPI" src="https://img.shields.io/badge/FastAPI-009688">
+  <img alt="Gemini" src="https://img.shields.io/badge/Gemini-2.5_Flash-4255A4">
+  <img alt="Vercel" src="https://img.shields.io/badge/Vercel-000000">
+  <img alt="Render" src="https://img.shields.io/badge/Render-4351E8">
+</p>
 
 ## Preview
 
@@ -14,7 +27,9 @@
 
 ### Mobile workspace
 
-<img src="docs/screenshots/mobile.png" width="320" alt="Weather Desk and message composer on a phone">
+<p align="center">
+  <img src="docs/screenshots/mobile.png" width="320" alt="Weather Desk and message composer on a phone">
+</p>
 
 ## Overview & specialist desks
 
@@ -48,12 +63,38 @@ The backend is stateless with respect to conversations and saves **zero chat tra
 
 ## Tech stack
 
-| Layer | Implementation |
-| --- | --- |
-| Frontend | React 18, TypeScript, Tailwind CSS, Radix UI, React Markdown, remark-gfm |
-| Backend | Python, FastAPI, Pydantic, Uvicorn |
-| AI & tools | LangChain, LangGraph, Google Gemini, DDGS web search, Requests-based provider clients |
-| Hosting | Vercel serves the frontend bundle. Render runs the Python API. |
+<p align="center">
+  <strong>Frontend</strong><br>
+  <img alt="React" src="https://img.shields.io/badge/React-18-087EA4">
+  <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-5-3178C6">
+  <img alt="Tailwind CSS" src="https://img.shields.io/badge/Tailwind_CSS-087EA4">
+  <img alt="Radix UI" src="https://img.shields.io/badge/Radix_UI-383838">
+  <img alt="React Markdown" src="https://img.shields.io/badge/React_Markdown-393939">
+  <img alt="remark-gfm" src="https://img.shields.io/badge/remark--gfm-46505A">
+</p>
+
+<p align="center">
+  <strong>Backend</strong><br>
+  <img alt="Python" src="https://img.shields.io/badge/Python-3776AB">
+  <img alt="FastAPI" src="https://img.shields.io/badge/FastAPI-009688">
+  <img alt="Pydantic" src="https://img.shields.io/badge/Pydantic-BF2464">
+  <img alt="Uvicorn" src="https://img.shields.io/badge/Uvicorn-405E50">
+</p>
+
+<p align="center">
+  <strong>AI &amp; tools</strong><br>
+  <img alt="LangChain" src="https://img.shields.io/badge/LangChain-35645D">
+  <img alt="LangGraph" src="https://img.shields.io/badge/LangGraph-355D55">
+  <img alt="Gemini" src="https://img.shields.io/badge/Gemini-2.5_Flash-4255A4">
+  <img alt="DDGS" src="https://img.shields.io/badge/DDGS-AB5428">
+  <img alt="Requests" src="https://img.shields.io/badge/Requests-385B72">
+</p>
+
+<p align="center">
+  <strong>Hosting</strong><br>
+  <img alt="Vercel" src="https://img.shields.io/badge/Vercel-000000">
+  <img alt="Render" src="https://img.shields.io/badge/Render-4351E8">
+</p>
 
 ## Engineering & security highlights
 
@@ -139,3 +180,7 @@ docs/screenshots/     README preview images
 | Render | Use the repository root as the working directory. Build with `pip install -r backend/requirements.txt` and start with `uvicorn backend.main:app --host 0.0.0.0 --port $PORT`. Set the backend credentials in the service environment. If the frontend domain changes, update the CORS allowlist in `backend/main.py`. |
 
 **Cold starts.** A free Render web service spins down after 15 minutes without inbound traffic. Allow roughly a minute for it to wake. The first desk-list request can exceed the client’s 30-second timeout; retry after the API is awake. [Render free-service behavior](https://render.com/docs/free#spinning-down-on-idle)
+
+## Author
+
+[Shubham Negi](https://github.com/ShubhamNegi-07)
