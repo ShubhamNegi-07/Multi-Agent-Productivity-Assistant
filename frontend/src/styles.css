@@ -521,14 +521,23 @@ textarea:focus-visible {
 .footer-wordmark {
   position: relative;
   display: flex;
-  justify-content: space-between;
+  container-type: inline-size;
+  justify-content: center;
   margin-top: clamp(2rem, 5vw, 5rem);
   padding-block: .15em .08em;
   border-top: 1px solid #cfccdf;
-  font: 800 clamp(3rem, 18vw, 14.5rem)/1 Arial, sans-serif;
-  letter-spacing: -.055em;
+  font: 800 1rem/1 Arial, sans-serif;
   color: #4b3877;
   user-select: none;
+}
+
+.footer-wordmark > span {
+  font-size: 21cqi;
+  letter-spacing: -.045em;
+}
+
+.footer-wordmark > span:last-child {
+  letter-spacing: 0;
 }
 
 .footer-wordmark i {
