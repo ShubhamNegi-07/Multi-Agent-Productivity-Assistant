@@ -27,6 +27,8 @@ logger = logging.getLogger(__name__)
 rate_limit_lock = Lock()
 rate_limit_buckets: dict[str, deque[float]] = {}
 
+next_bucket_cleanup = 0.0
+
 AGENTS = {
     "weather": {"id": "weather", "name": "Weather Desk", "icon": "cloud-sun", "tagline": "Conditions and forecasts for the day ahead."},
     "travel": {"id": "travel", "name": "Travel Desk", "icon": "map", "tagline": "Turn a destination into a workable plan."},
@@ -111,27 +113,20 @@ def build_prompt(request: ChatRequest) -> str:
 
 
 app = FastAPI(title="OmniDesk API")
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=[
-        "http://localhost:3000",
-        "http://localhost:5173",
-        "https://omnidesk-agents.vercel.app",
-    ],
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
-
-
 @app.middleware("http")
 async def limit_chat_requests(request: Request, call_next):
-    if request.url.path == "/api/chat":
+    global next_bucket_cleanup
+    if request.method == "POST" and request.url.path == "/api/chat":
         client_id = request.client.host if request.client else "unknown"
         now = time.monotonic()
         cutoff = now - RATE_LIMIT_WINDOW_SECONDS
 
         with rate_limit_lock:
+            if now >= next_bucket_cleanup:
+                expired = [key for key, times in rate_limit_buckets.items() if not times or times[-1] <= cutoff]
+                for key in expired:
+                    del rate_limit_buckets[key]
+                next_bucket_cleanup = now + RATE_LIMIT_WINDOW_SECONDS
             bucket = rate_limit_buckets.setdefault(client_id, deque())
             while bucket and bucket[0] <= cutoff:
                 bucket.popleft()
@@ -145,6 +140,19 @@ async def limit_chat_requests(request: Request, call_next):
             bucket.append(now)
 
     return await call_next(request)
+
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[
+        "http://localhost:3000",
+        "http://localhost:5173",
+        "https://omnidesk-agents.vercel.app",
+    ],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 
 @app.get("/api/agents", response_model=list[AgentSummary])

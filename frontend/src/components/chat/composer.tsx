@@ -36,9 +36,11 @@ export function Composer({
     textarea.style.height = `${Math.min(textarea.scrollHeight, 160)}px`;
   }, [value]);
 
+  const canSubmit = !disabled && value.length <= 10_000 && Boolean(value.trim());
+
   function submit(event?: FormEvent<HTMLFormElement>) {
     event?.preventDefault();
-    if (!disabled && value.trim()) onSubmit();
+    if (canSubmit) onSubmit();
   }
 
   function handleKeyDown(event: KeyboardEvent<HTMLTextAreaElement>) {
@@ -65,6 +67,7 @@ export function Composer({
             <Textarea
               aria-label="Message assistant"
               className="min-h-11 max-h-[min(10rem,25dvh)] w-full resize-none break-words rounded-md !border-0 bg-transparent py-1.5 pr-14 font-hafferXh text-base leading-6 text-[#232037] shadow-none placeholder:text-[#5d596e] outline-none focus:!border-0 focus:outline-none focus:ring-0 focus-visible:!outline-none focus-visible:!ring-0 sm:text-sm"
+              maxLength={10000}
               data-gramm="false"
               disabled={disabled}
               onChange={handleChange}
@@ -78,7 +81,7 @@ export function Composer({
             <Button
               aria-label="Send message"
               className="absolute right-2 top-1/2 flex size-11 min-w-11 -translate-y-1/2 items-center justify-center rounded-full bg-[#563593] text-white shadow-sm transition-all duration-200 hover:scale-105 active:scale-95 disabled:opacity-30 sm:right-3"
-              disabled={disabled || !value.trim()}
+              disabled={!canSubmit}
               size="icon"
               type="submit"
             >

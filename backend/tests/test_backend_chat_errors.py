@@ -167,7 +167,15 @@ class ChatErrorResponseTests(unittest.TestCase):
         result = run_agent(build_fake_agent, "Hi", "Test Agent")
         self.assertEqual(result.message, "Hello!")
         self.assertEqual(result.tools_used, [])
-        self.assertEqual(extract_text({"messages": [{"content": "Hello!"}]}), "Hello!")
+        self.assertEqual(extract_text({"messages": [{"role": "assistant", "content": "Hello!"}]}), "Hello!")
+
+    def test_missing_assistant_reply_does_not_echo_other_messages(self):
+        messages = [
+            {"role": "user", "content": "private question"},
+            {"type": "tool", "content": "raw result"},
+            {"content": "untyped content"},
+        ]
+        self.assertEqual(extract_text({"messages": messages}), "No readable response generated.")
 
     def test_runtime_prompt_includes_date_and_shared_rules(self):
         prompt = build_runtime_system_prompt("Desk instructions", "2026-12-12")

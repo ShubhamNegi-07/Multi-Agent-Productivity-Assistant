@@ -143,6 +143,12 @@ def extract_text(result: Any) -> str:
         return "No response generated."
 
     for msg in reversed(messages):
+        if isinstance(msg, dict):
+            author = msg.get("role", msg.get("type"))
+        else:
+            author = getattr(msg, "type", None)
+        if author not in ("ai", "assistant"):
+            continue
         content = getattr(msg, "content", None)
         if content is None and isinstance(msg, dict):
             content = msg.get("content")

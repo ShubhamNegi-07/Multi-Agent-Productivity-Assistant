@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   ArrowLeft,
   Bot,
@@ -31,6 +31,7 @@ function createMessageId(): string {
 }
 
 const MAX_DISPLAY_MESSAGES = 50;
+const MESSAGE_TTL_MS = 2 * 24 * 60 * 60 * 1000;
 const MESSAGES_STORAGE_KEY = "omnidesk_messages_by_desk_v1";
 const DESK_IDS = new Set([
   "weather",
@@ -43,7 +44,8 @@ const DESK_IDS = new Set([
   "study",
 ]);
 
-type MessagesByDesk = Record<string, DisplayMessage[]>;
+type StoredMessage = DisplayMessage & { createdAt: number };
+type MessagesByDesk = Record<string, StoredMessage[]>;
 
 function isDisplayMessage(value: unknown): value is DisplayMessage {
   if (!value || typeof value !== "object") return false;
@@ -77,6 +79,7 @@ function readStoredMessages(): MessagesByDesk {
       return {};
     }
 
+    const now = Date.now();
     return Object.fromEntries(
       Object.entries(parsed).flatMap(([deskId, messages]) => {
         if (
@@ -86,7 +89,13 @@ function readStoredMessages(): MessagesByDesk {
         ) {
           return [];
         }
-        return [[deskId, messages.slice(-MAX_DISPLAY_MESSAGES)]];
+        const fresh = messages.flatMap((message) => {
+          const createdAt = "createdAt" in message ? message.createdAt : now;
+          if (typeof createdAt !== "number" || !Number.isFinite(createdAt) ||
+              createdAt < now - MESSAGE_TTL_MS) return [];
+          return [{ ...message, createdAt }];
+        });
+        return [[deskId, fresh.slice(-MAX_DISPLAY_MESSAGES)]];
       }),
     );
   } catch {
@@ -97,21 +106,37 @@ function readStoredMessages(): MessagesByDesk {
 
 function writeStoredMessages(messagesByDesk: MessagesByDesk): void {
   try {
+    const cutoff = Date.now() - MESSAGE_TTL_MS;
     window.localStorage.setItem(
       MESSAGES_STORAGE_KEY,
-      JSON.stringify(messagesByDesk),
+      JSON.stringify(Object.fromEntries(Object.entries(messagesByDesk).map(
+        ([desk, messages]) => [desk, messages.filter((message) => message.createdAt >= cutoff)],
+      ))),
     );
   } catch {
     console.warn("Unable to save OmniDesk conversations in this browser.");
   }
 }
 
-function persistDeskMessage(deskId: string, message: DisplayMessage): void {
-  const stored = readStoredMessages();
-  stored[deskId] = [...(stored[deskId] ?? []), message].slice(
-    -MAX_DISPLAY_MESSAGES,
-  );
-  writeStoredMessages(stored);
+function updateStoredMessages(update: (stored: MessagesByDesk) => void): void {
+  const commit = () => {
+    const stored = readStoredMessages();
+    update(stored);
+    writeStoredMessages(stored);
+  };
+  if (navigator.locks) {
+    void navigator.locks.request(MESSAGES_STORAGE_KEY, commit).catch(() => {
+      console.warn("Unable to lock saved OmniDesk conversations.");
+    });
+  } else {
+    commit();
+  }
+}
+
+function persistDeskMessage(deskId: string, message: StoredMessage): void {
+  updateStoredMessages((stored) => {
+    stored[deskId] = [...(stored[deskId] ?? []), message].slice(-MAX_DISPLAY_MESSAGES);
+  });
 }
 
 interface AssistantPageProps {
@@ -147,8 +172,9 @@ export function AssistantPage({ onBackToLanding }: AssistantPageProps) {
   const isActiveDeskLoading = Boolean(loadingByDesk[activeDesk]);
 
   useEffect(() => {
-    writeStoredMessages(messagesByDesk);
-  }, [messagesByDesk]);
+    // Persist legacy timestamps and prune expired entries on mount.
+    updateStoredMessages(() => {});
+  }, []);
 
   useEffect(() => {
     const scrollContainer = chatScrollRef.current;
@@ -164,14 +190,6 @@ export function AssistantPage({ onBackToLanding }: AssistantPageProps) {
     return () => window.cancelAnimationFrame(frame);
   }, [activeDesk, currentMessages.length, isActiveDeskLoading]);
 
-  const history = useMemo<ChatMessage[]>(
-    () =>
-      currentMessages
-        .filter((message) => !message.isError)
-        .map(({ role, content, agent }) => ({ role, content, agent })),
-    [currentMessages],
-  );
-
   const handleAgentsLoaded = useCallback((agents: Agent[]) => {
     setAgentLoadError(null);
     setActiveAgent((current) => current ?? agents[0] ?? null);
@@ -183,13 +201,14 @@ export function AssistantPage({ onBackToLanding }: AssistantPageProps) {
 
   const appendMessage = useCallback(
     (deskId: string, message: DisplayMessage) => {
+      const storedMessage = { ...message, createdAt: Date.now() };
       setMessagesByDesk((previous) => ({
         ...previous,
-        [deskId]: [...(previous[deskId] ?? []), message].slice(
+        [deskId]: [...(previous[deskId] ?? []), storedMessage].slice(
           -MAX_DISPLAY_MESSAGES,
         ),
       }));
-      persistDeskMessage(deskId, message);
+      persistDeskMessage(deskId, storedMessage);
     },
     [],
   );
@@ -201,6 +220,7 @@ export function AssistantPage({ onBackToLanding }: AssistantPageProps) {
 
     if (
       !message ||
+      message.length > 10_000 ||
       !agent ||
       !targetDesk ||
       isActiveDeskLoading ||
@@ -208,7 +228,12 @@ export function AssistantPage({ onBackToLanding }: AssistantPageProps) {
     ) {
       return;
     }
-    const priorHistory = history;
+    const cutoff = Date.now() - MESSAGE_TTL_MS;
+    const priorHistory: ChatMessage[] = currentMessages
+      .filter((entry) => !entry.isError && entry.createdAt >= cutoff)
+      .slice(-6)
+      .map(({ role, content, agent }) => ({ role, content: content.slice(-700), agent }))
+      .filter((entry) => entry.content.trim());
     inFlightDesks.current.add(targetDesk);
     const userMessage: DisplayMessage = {
       id: createMessageId(),
@@ -268,7 +293,7 @@ export function AssistantPage({ onBackToLanding }: AssistantPageProps) {
     activeDesk,
     appendMessage,
     draft,
-    history,
+    currentMessages,
     isActiveDeskLoading,
     remember,
   ]);
@@ -288,9 +313,9 @@ export function AssistantPage({ onBackToLanding }: AssistantPageProps) {
       ...previous,
       [activeDesk]: [],
     }));
-    const stored = readStoredMessages();
-    stored[activeDesk] = [];
-    writeStoredMessages(stored);
+    updateStoredMessages((stored) => {
+      stored[activeDesk] = [];
+    });
     setDraft("");
   }, [activeDesk, isActiveDeskLoading]);
 

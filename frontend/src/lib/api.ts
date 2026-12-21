@@ -58,7 +58,7 @@ export interface ChatResponse {
 
 export interface ApiErrorPayload {
 
-  detail?: string;
+  detail?: unknown;
 
 }
 
@@ -171,10 +171,24 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
         ...init?.headers,
       },
     });
-  } catch (error) {
-    if (init?.signal?.aborted) {
-      throw error;
+    const payload = await response.json().catch(() => null);
+    if (requestSignal.signal.aborted) throw requestSignal.signal.reason;
+    if (!response.ok) {
+      const detail = (payload as ApiErrorPayload | null)?.detail;
+      let message = typeof detail === "string" ? detail.trim() : "";
+      if (Array.isArray(detail)) {
+        message = detail.flatMap((issue) => {
+          if (typeof issue?.msg !== "string") return [];
+          const field = Array.isArray(issue.loc) ? issue.loc.join(".") : "";
+          return [field ? `${field}: ${issue.msg}` : issue.msg];
+        }).join("; ");
+      }
+      throw new ApiError(message || `Request failed with status ${response.status}`, response.status);
     }
+    if (!payload) throw new ApiError("The assistant returned an empty or invalid response.", 502);
+    return payload as T;
+  } catch (error) {
+    if (init?.signal?.aborted || error instanceof ApiError) throw error;
     if (requestSignal.signal.aborted && requestSignal.signal.reason === "timeout") {
       throw new ApiError("The assistant took too long to respond. Please try again.", 408);
     }
@@ -182,45 +196,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   } finally {
     requestSignal.cleanup();
   }
-
-
-  if (!response.ok) {
-
-    let detail = `Request failed with status ${response.status}`;
-
-
-
-    try {
-
-      const payload = (await response.json()) as ApiErrorPayload;
-
-      if (typeof payload.detail === "string" && payload.detail.trim()) {
-
-        detail = payload.detail.trim();
-
-      }
-
-    } catch {
-
-      // Preserve the HTTP status when the server did not return JSON.
-
-    }
-
-
-
-    throw new ApiError(detail, response.status);
-
-  }
-
-
-
-  const payload: unknown = await response.json();
-  if (!payload) {
-    throw new ApiError("The assistant returned an empty response.", 502);
-  }
-  return payload as T;
 }
-
 
 export function getAgents(signal?: AbortSignal): Promise<Agent[]> {
   return request<unknown>("/api/agents", { signal }).then((payload) => {
