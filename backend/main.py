@@ -155,6 +155,12 @@ app.add_middleware(
 )
 
 
+@app.head("/health")
+@app.get("/health")
+async def health() -> dict[str, str]:
+    return {"status": "ok"}
+
+
 @app.get("/api/agents", response_model=list[AgentSummary])
 def list_agents() -> list[AgentSummary]:
     return [AgentSummary(**agent) for agent in AGENTS.values()]
